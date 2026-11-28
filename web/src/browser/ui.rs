@@ -67,6 +67,29 @@ fn send(state: &Rc<RefCell<Ui>>, kind: &str) {
         let _ = w.post_message(&o);
     }
 }
+fn set_lid(open: bool) {
+    let _ = el("device-view")
+        .class_list()
+        .toggle_with_force("lid-open", open);
+    let _ = el("lid-toggle").set_attribute("aria-expanded", if open { "true" } else { "false" });
+    if open {
+        let _ = el("lid-front").set_attribute("inert", "");
+    } else {
+        let _ = el("lid-front").remove_attribute("inert");
+    }
+    text("lid-toggle", if open { "Close lid" } else { "Open lid" });
+}
+fn swap_tape(state: &Rc<RefCell<Ui>>, seconds: f64) {
+    let ui = state.borrow();
+    if let Some(worker) = &ui.worker {
+        let o = packet("swap");
+        set(&o, "deck", ui.active as u32);
+        set(&o, "seconds", seconds);
+        if worker.post_message(&o).is_ok() && seconds.is_finite() && seconds > 0. {
+            set_lid(true);
+        }
+    }
+}
 fn warning(error: JsValue) {
     text(
         "notice",
@@ -250,6 +273,10 @@ fn update_status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
     } else {
         "Left"
     };
+    for (id, deck) in [("primary-slot", 0), ("secondary-slot", 1)] {
+        let selected = !is_digital && state.borrow().active == deck;
+        let _ = el(id).set_attribute("aria-pressed", if selected { "true" } else { "false" });
+    }
     text(
         "selected-deck",
         &if is_digital {
@@ -774,6 +801,9 @@ async fn microphone(state: Rc<RefCell<Ui>>) -> Result<(), JsValue> {
 }
 #[wasm_bindgen]
 pub fn start_ui() {
+    bind(el("lid-toggle").as_ref(), "click", move |_| {
+        set_lid(!el("device-view").class_list().contains("lid-open"));
+    });
     bind(el("show-led-pcb").as_ref(), "change", move |_| {
         let list = el("led-module").class_list();
         if input("show-led-pcb").checked() {
@@ -837,16 +867,9 @@ pub fn start_ui() {
             send(&s, kind);
         });
     }
-    for (id, seconds) in [("tape6", 6), ("tape8", 8)] {
+    for (id, seconds) in [("tape6", 6.), ("tape8", 8.)] {
         let s = state.clone();
-        bind(el(id).as_ref(), "click", move |_| {
-            if let Some(w) = &s.borrow().worker {
-                let o = packet("swap");
-                set(&o, "deck", s.borrow().active as u32);
-                set(&o, "seconds", seconds);
-                let _ = w.post_message(&o);
-            }
-        });
+        bind(el(id).as_ref(), "click", move |_| swap_tape(&s, seconds));
     }
     let s = state.clone();
     bind(el("repeat").as_ref(), "change", move |_| {
@@ -938,23 +961,13 @@ pub fn start_ui() {
     }
     let s = state.clone();
     bind(el("insert-tape").as_ref(), "click", move |_| {
-        if let Some(worker) = &s.borrow().worker {
-            let o = packet("swap");
-            set(&o, "deck", s.borrow().active as u32);
-            set(&o, "seconds", input("custom-length").value_as_number());
-            let _ = worker.post_message(&o);
-        }
+        swap_tape(&s, input("custom-length").value_as_number());
     });
     let s = state.clone();
     bind(el("tape-library").as_ref(), "change", move |_| {
         let select: HtmlSelectElement = el("tape-library").unchecked_into();
         if let Ok(seconds) = select.value().parse::<f64>() {
-            if let Some(worker) = &s.borrow().worker {
-                let o = packet("swap");
-                set(&o, "deck", s.borrow().active as u32);
-                set(&o, "seconds", seconds);
-                let _ = worker.post_message(&o);
-            }
+            swap_tape(&s, seconds);
         }
     });
     let s = state.clone();

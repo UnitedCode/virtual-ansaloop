@@ -27,23 +27,18 @@ fn svg(width: f64, height: f64, body: &str) -> String {
 
 fn face() -> String {
     let mut s = String::from(
-        r##"<defs><linearGradient id="case" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#b5a98e"/><stop offset=".15" stop-color="#d8ccb2"/><stop offset=".86" stop-color="#a09174"/><stop offset="1" stop-color="#73654e"/></linearGradient><linearGradient id="tray" x2="0" y2="1"><stop stop-color="#575043"/><stop offset="1" stop-color="#80745d"/></linearGradient></defs>
-<rect x=".35" y=".35" width="175.3" height="35.3" rx="1.8" fill="url(#case)" stroke="#4e4739" stroke-width=".7"/>
-<rect x="2" y="16" width="172" height="12" rx=".9" fill="url(#tray)" stroke="#685b48" stroke-width=".35"/>
-<path d="M2 4.2h172 M2 32.8h172 M2 33.6h172" stroke="#5d5140" stroke-width=".24"/>
-<text x="88" y="3.65" text-anchor="middle" fill="#463b2d" font-size="2.4" letter-spacing=".85">STEP SEQUENCER</text>"##,
+        r##"<defs><linearGradient id="tray" x2="0" y2="1"><stop stop-color="#141613"/><stop offset="1" stop-color="#252823"/></linearGradient></defs>
+<rect x="2" y="16" width="172" height="12" rx=".85" fill="url(#tray)" stroke="#53534b" stroke-width=".32"/>
+<path d="M2 16.4h172" stroke="#100f0e" stroke-width=".4"/>"##,
     );
-    for (x, y) in MOUNTS {
-        write!(s, r##"<circle cx="{x}" cy="{y}" r="1.15" fill="#857865" stroke="#51483a" stroke-width=".3"/><path d="M{} {y}h1.5" stroke="#41382c" stroke-width=".3"/>"##, x - 0.75).unwrap();
-    }
     for step in 0..16 {
         let x = FIRST + f64::from(step) * PITCH;
-        write!(s, r##"<circle cx="{x}" cy="{LED_Y}" r="1.95" fill="#382d23" stroke="#e1d4b8" stroke-width=".3"/><circle cx="{x}" cy="{LED_Y}" r="1.45" fill="#4e211d"/><text x="{x}" y="13.85" text-anchor="middle" font-weight="600" font-size="2.65" fill="#40352b">{:02}</text>"##, step + 1).unwrap();
+        write!(s, r##"<circle cx="{x}" cy="{LED_Y}" r="1.95" fill="#211e18" stroke="#757065" stroke-width=".3"/><circle cx="{x}" cy="{LED_Y}" r="1.45" fill="#4e211d"/><text x="{x}" y="13.85" text-anchor="middle" font-weight="600" font-size="2.65" fill="#dbceb3">{:02}</text>"##, step + 1).unwrap();
     }
     for x in [46., 86., 126.] {
         write!(
             s,
-            r##"<path d="M{x} 6v8.5" stroke="#796a54" stroke-width=".35"/>"##
+            r##"<path d="M{x} 6v8.5" stroke="#64645a" stroke-width=".35"/>"##
         )
         .unwrap();
     }
@@ -90,7 +85,7 @@ fn drawing() -> String {
         r##"<rect width="204" height="165" fill="#f1ede1"/><g fill="#354435"><text x="14" y="10" font-size="4.7">AnsaLoop step panel</text><text x="14" y="16" font-size="2.8">Envelope study · all dimensions in mm</text></g>
 <path class="line" d="M14 26v-5m176 5v-5M14 22h176M192 27h5m-5 36h5m-2-36v36"/>
 <text x="102" y="21" text-anchor="middle" font-size="3" fill="#435271">176</text>
-<text x="200" y="45" text-anchor="middle" font-size="3" fill="#435271" transform="rotate(90 200 45)">36</text><g transform="translate(14 27)">"##,
+<text x="200" y="45" text-anchor="middle" font-size="3" fill="#435271" transform="rotate(90 200 45)">36</text><g transform="translate(14 27)"><rect width="176" height="36" fill="#292b28"/>"##,
     );
     s.push_str(&face());
     for step in 0..16 {
@@ -102,19 +97,19 @@ fn drawing() -> String {
     s.push_str(&board(true));
     s.push_str(r##"</g><g transform="translate(14 123)">
 <path d="M0 0h36v15H0z" fill="none" stroke="#827151" stroke-width=".25"/>
-<path d="M0 13.5h36v1.5H0z" fill="#8b7a60"/><path d="M0 15h36v1H0z" fill="#b9ad96"/>
+<path d="M0 13.5h36v1.5H0z" fill="#8b7a60"/>
 <rect x="3" y="8.4" width="30" height="1.6" fill="#40614c"/><rect x="12" y="10" width="5" height="2.9" fill="#525650"/>
 <path d="M6.55 8.4v-4.2a1.45 1.45 0 0 1 2.9 0v4.2z" fill="#a94536"/>
 <rect x="18.9" y="5.1" width="6.2" height="3.3" fill="#46443b"/><rect x="20.5" y="4.1" width="3" height="1" fill="#b98a44"/>
 <path d="M17.5 1.2h9v2h-3v.9h-3v-.9h-3z" fill="#c9b997" stroke="#8c7c61" stroke-width=".23"/>
 <path d="M0 3h6m4 0h6.7v2m10.6-2h8.7" class="line"/>
-<path class="line" d="M39 0h3m-3 16h3m-1.5-16v16"/><text x="44" y="9" font-size="2.8" fill="#435271">16 mounted</text></g>
+<path class="line" d="M39 0h3m-3 15h3m-1.5-15v15"/><text x="44" y="9" font-size="2.8" fill="#435271">15 mm</text></g>
 <g fill="#354435" font-size="2.8">
-<text x="83" y="126">SECTION · 15 housing + 1 pad</text>
+<text x="83" y="126">SECTION · recessed in lid rail</text>
 <text x="83" y="132">1.5 floor + 3.5 underside + 1.6 PCB = 6.6</text>
 <text x="83" y="138">4.3 switch + guided cap and travel allowance</text>
-<text x="14" y="150">Support the PCB behind the key row. Reserve 10 beyond the cable exit.</text>
-<text x="14" y="157">Check lid flex, hand clearance and hinge sweep on the donor before drilling.</text>
+<text x="14" y="150">Support PCB behind the keys. Check room for the concealed hinge route.</text>
+<text x="14" y="157">Check lid depth, rigidity, hinge sweep and tape removal on the donor.</text>
 </g>"##);
     svg(204., 165., &s)
 }

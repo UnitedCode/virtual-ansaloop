@@ -73,7 +73,7 @@ response; they do not alter recording signals or seek tapes. The separate
 [circuit lab](https://github.com/UnitedCode/ansaloop) runs ngspice with the earlier
 single-deck image; this sequencer image has not been coupled to ngspice.
 
-The **176 × 36 × 16 mm** mounted step panel has sixteen ivory keys and red LEDs on 10 mm centers. Press any key to toggle and select its step on the selected track. Photo scale is estimated
+The lid's lower rail houses sixteen ivory keys and red LEDs on 10 mm centers. The proposed assembly takes **176 × 36 × 15 mm** inside the rail. Press any key to toggle and select its step on the selected track. Use **Open lid** to access both cassette wells and click a well to select its deck. Photo scale is estimated
 from a cassette. Exact case fit, hinge clearance, mechanism independence, head
 circuits and donor electrical parameters remain unmeasured. This is not the
 finished physical board support package. Expand the PCB drawing under the photo.
