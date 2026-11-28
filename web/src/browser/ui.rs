@@ -72,11 +72,6 @@ fn set_lid(open: bool) {
         .class_list()
         .toggle_with_force("lid-open", open);
     let _ = el("lid-toggle").set_attribute("aria-expanded", if open { "true" } else { "false" });
-    if open {
-        let _ = el("lid-front").set_attribute("inert", "");
-    } else {
-        let _ = el("lid-front").remove_attribute("inert");
-    }
     text("lid-toggle", if open { "Close lid" } else { "Open lid" });
 }
 fn swap_tape(state: &Rc<RefCell<Ui>>, seconds: f64) {

@@ -10,7 +10,7 @@ Virtual Synthphone. [Play online](https://unitedcode.github.io/virtual-ansaloop/
    The default two-track pattern plays through **Hear virtual MIDI synth**.
 2. **CUE** advances the edit cursor. **REC** toggles that step; **STOP** stops
    the sequence. LEFT / RIGHT selects the track, on MIDI channels 2 / 1.
-3. Press a numbered lid key to toggle that step. It also selects the step so
+3. Press a numbered front-panel key to toggle that step. It also selects the step so
    you can change its note. Set BPM or choose **Loop gates** for rhythmic muting.
 4. To hear tape gates, disable SEQ controls, **Play both** recorded tapes, then
    enable SEQ and press PLAY. Tapes keep moving; the gates only change the mix.
@@ -19,7 +19,7 @@ Virtual Synthphone. [Play online](https://unitedcode.github.io/virtual-ansaloop/
    clock can drive the sequence. **Enter note** tests the same UART input path.
 
 The whole front selector plate moves and snaps under the printed marks.
-Proposed assignment: **left tape / SEQ / right tape**. The lid has sixteen step keys and matching LEDs. The bench keys mirror them. Sequence patterns reset to the demo on power cycling; tape libraries save.
+Proposed assignment: **left tape / SEQ / right tape**. The fixed front panel has sixteen step keys and matching LEDs. The bench keys mirror them. Sequence patterns reset to the demo on power cycling; tape libraries save.
 
 ## Record tape loops
 
@@ -73,7 +73,7 @@ response; they do not alter recording signals or seek tapes. The separate
 [circuit lab](https://github.com/UnitedCode/ansaloop) runs ngspice with the earlier
 single-deck image; this sequencer image has not been coupled to ngspice.
 
-The lid's lower rail houses sixteen ivory keys and red LEDs on 10 mm centers. The proposed assembly takes **176 × 36 × 15 mm** inside the rail. Press any key to toggle and select its step on the selected track. Use **Open lid** to access both cassette wells and click a well to select its deck. Photo scale is estimated
+The fixed strip below the lid houses sixteen round ivory keys and red LEDs on 10 mm centers. The proposed assembly needs **176 × 36 × 15 mm** behind the face. Press any key to toggle and select its step on the selected track. Use **Open lid** to access both cassette wells and click a well to select its deck. Photo scale is estimated
 from a cassette. Exact case fit, hinge clearance, mechanism independence, head
 circuits and donor electrical parameters remain unmeasured. This is not the
 finished physical board support package. Expand the PCB drawing under the photo.

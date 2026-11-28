@@ -12,8 +12,29 @@ header { display:flex; align-items:baseline; gap:20px; margin-bottom:18px; }
 h1 { font-size:20px; font-weight:600; margin:0; }
 header>span { font-size:14px; color:#aaa; }
 .bench { display:flex; align-items:flex-start; justify-content:center; gap:26px; }
-.device-column { position:relative; flex:none; width:min(59vw,calc((100dvh - 142px)*.96244),680px); }
-.photo-stage { position:relative; overflow:hidden; width:100%; aspect-ratio:1230/1278; border-radius:3px; isolation:isolate; }
+.device-column { position:relative; flex:none; width:min(59vw,calc((100dvh - 142px)*.85535),680px); }
+/* Keep the photo overlays at their original scale and insert the panel at the lid seam. */
+.photo-stage {
+  --case-height: calc(1278 / 1438 * 100%);
+  --panel-height: calc(160 / 1438 * 100%);
+  --lid-edge: calc(1013 / 1438 * 100%);
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1230/1438;
+  isolation: isolate;
+}
+.case-top,.case-base {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--case-height);
+  z-index: 1;
+  pointer-events: none;
+}
+.case-base { top: var(--panel-height); }
+.case-top .device-photo { clip-path: inset(0 0 20.7%); }
+.case-base .device-photo { clip-path: inset(79.3% 0 0); }
+.case-top :is(button,input), .case-base :is(button,input) { pointer-events: auto; }
 .device-photo { display:block; width:100%; height:100%; user-select:none; pointer-events:none; }
 .transport { position:absolute; left:58%; top:88%; width:32.6%; height:7.5%; display:flex; gap:2px; }
 .transport button { width:25%; min-width:0; padding:0; font:600 clamp(8px,1vw,12px)/1 ui-monospace,monospace; color:#302e26; border:1px solid #6b6759; border-radius:1px; background:#c6c3adb3; box-shadow:inset 0 1px 2px #f2eed685; opacity:.8; }
@@ -72,7 +93,7 @@ details a { color:#cdb38f; }
 .both-transport {display:flex;gap:8px;margin-top:8px;}
 .both-transport button {flex:1;font-size:12px;padding:6px;}
 #selected-deck {margin:8px 0 0;color:#d5b991;}
-/* Register the hinge and lower rail to the cassette cover in the reference photo. */
+/* The moving smoked cover and exposed tape wells share the original hinge line. */
 .deck-interior {
   position: absolute;
   inset: 0;
@@ -120,20 +141,27 @@ details a { color:#cdb38f; }
               linear-gradient(87deg, #181b19 7.2%, transparent 7.3% 92.7%, #202522 92.8%);
   border-block: 5px solid #292d2b;
 }
-.lid-rail {
+.panel-shell {
   position: absolute;
-  inset: auto 0 0;
-  height: 25.9%;
-  clip-path: polygon(5% 0, 95% 0, 95.5% 100%, 4.5% 100%);
-  background: linear-gradient(95deg, #ffffff0c, transparent 64%, #0002),
-              linear-gradient(#5b5d5b, #30312f 4%, #282a28 89%, #393b39 94%, #141614);
+  inset: var(--lid-edge) 1.25% auto;
+  height: var(--panel-height);
+  border-radius: 3.4% / 30%;
+  background: linear-gradient(90deg, #30271a50, transparent 6% 94%, #30271a58),
+              linear-gradient(#655e50, #aaa28d 8%, #cbc3aa 25%, #d6cdb6 36%, #c4b99f 80%, #a79c83 96%, #5f584a);
+  box-shadow: inset 0 1px 2px #29261c, inset 0 -2px 2px #342e2380;
 }
-.lid-back .lid-rail {
-  inset: 0 0 auto;
-  clip-path: none;
-  background: linear-gradient(#141614, #3b3e3a 6%, #252825 10% 85%, #3d413c 89%, #242824);
+.panel-shell::before,.panel-shell::after {
+  content: "";
+  position: absolute;
+  top: -12%;
+  width: 6%;
+  height: 32%;
+  background: linear-gradient(#b5ae9b, #bdb49c 44%, transparent);
+  z-index: -1;
 }
-.sequencer-module {position:absolute;left:15.8%;bottom:0;width:68.37%;aspect-ratio:176/36;}
+.panel-shell::before { left: 0; border-radius: 75% 18% 0 0 / 100% 12% 0 0; }
+.panel-shell::after { right: 0; border-radius: 18% 75% 0 0 / 12% 100% 0 0; }
+.sequencer-module {position:absolute;left:50%;top:50%;width:70.123%;aspect-ratio:176/36;transform:translate(-50%,-50%);}
 .sequencer-module .led-face {display:block;width:100%;height:100%;}
 .sequencer-module .led-board {display:none;position:absolute;inset:0;width:100%;height:100%;}
 .sequencer-module.pcb-view {outline:1px dashed #c9ad77;background:#14191566;}
@@ -256,7 +284,7 @@ select {background:#303030;color:#ddd;border:1px solid #626262;border-radius:2px
 #digital-clear {width:100%;}
 .digital-mode .cassette {opacity:.55;}
 .lid-keys {position:absolute;inset:0;pointer-events:none;}
-.lid-step-key {position:absolute;top:61.111%;width:4.545%;height:25%;padding:0;transform:translate(-50%,-50%);pointer-events:auto;border:1px solid #827359;border-radius:10%/12%;background:linear-gradient(#eee4cd,#d7ccb2 17%,#c6b89a 83%,#9c8b6d);box-shadow:inset 0 1px #fcf2da,0 1px 1px #3e352a;}
+.lid-step-key {position:absolute;top:61.111%;width:4.545%;height:22.222%;padding:0;transform:translate(-50%,-50%);pointer-events:auto;border:1px solid #82775f;border-radius:50%;background:linear-gradient(#eee6d2,#ddd1b6 31%,#c3b699);box-shadow:inset 0 1px #fffaef,0 1px 1px #514633a0;}
 .lid-step-key:hover:enabled {background:linear-gradient(#fff1d5,#e3d7bc 33%,#c9b997);}
 .lid-step-key:active:enabled {transform:translate(-50%,-44%);box-shadow:inset 0 1px 2px #877a5d;}
 .lid-step-key:disabled {opacity:1;pointer-events:none;}
