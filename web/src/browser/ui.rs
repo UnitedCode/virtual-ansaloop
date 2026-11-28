@@ -1038,6 +1038,9 @@ pub fn start_ui() {
         if let Some(target) = event.target().and_then(|t| t.dyn_into::<Element>().ok()) {
             if ["INPUT", "TEXTAREA", "SELECT"].contains(&target.tag_name().as_str())
                 || target.get_attribute("contenteditable").is_some()
+                || (event.key() == " "
+                    && (target.class_list().contains("lid-step-key")
+                        || target.id().starts_with("step-")))
             {
                 return;
             }

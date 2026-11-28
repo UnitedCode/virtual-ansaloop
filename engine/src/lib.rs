@@ -8,7 +8,7 @@ use virtual_daisy::{
     machine::{Carrier, Machine},
 };
 pub const FIRMWARE: &[u8] = include_bytes!("../../firmware/ansaloop.elf");
-pub const EXPECTED_SHA: &str = "2da57712f0e2bee3a89fee774a87a00f4a33565cfcfd9a1b78d3bcab81737cd7";
+pub const EXPECTED_SHA: &str = "7d0b60608505c98621c590b1e1501197520c18099df2ec922f91db65452661b8";
 pub type Result<T> = std::result::Result<T, String>;
 pub const MAX_MEDIA_FRAMES: usize = 64 * 1024 * 1024;
 pub const MAX_SOURCE_FRAMES: usize = 32 * 1024 * 1024;
@@ -153,12 +153,16 @@ impl Tape {
     }
 }
 mod sequencer;
+mod step_panel;
 pub use sequencer::SequenceState;
-struct DualAttachment([Rc<RefCell<Deck>>; 2]);
+struct DualAttachment {
+    decks: [Rc<RefCell<Deck>>; 2],
+    panel: Rc<RefCell<step_panel::Panel>>,
+}
 impl Carrier for DualAttachment {
     fn pins(&mut self, outputs: &[u16; 11], now: u64) -> [(u16, u16); 11] {
         let mut pins = [(0, 0); 11];
-        for (i, cell) in self.0.iter().enumerate() {
+        for (i, cell) in self.decks.iter().enumerate() {
             let mut d = cell.borrow_mut();
             let gates = (outputs[0] >> (4 * i)) & 15;
             if d.outputs != gates {
@@ -185,10 +189,11 @@ impl Carrier for DualAttachment {
                 | (u16::from(command == Some(Button::Play)) << play)
                 | (u16::from(command == Some(Button::Record)) << record);
         }
+        pins[3] = self.panel.borrow_mut().data_pin(outputs[3], now);
         pins
     }
     fn next_event(&self) -> Option<u64> {
-        self.0
+        self.decks
             .iter()
             .filter_map(|cell| {
                 let d = cell.borrow();
@@ -203,6 +208,7 @@ impl Carrier for DualAttachment {
 pub struct Engine {
     machine: Machine,
     tapes: [Tape; 2],
+    panel: Rc<RefCell<step_panel::Panel>>,
     frame: u64,
     adc: [f32; 2],
     output: [f32; 2],
@@ -233,13 +239,15 @@ impl Engine {
         let tapes = [Tape::new(6), Tape::new(8)];
         let mut machine =
             Machine::from_elf_functional(Board::Rev5, FIRMWARE).map_err(|e| e.to_string())?;
-        machine.attach(Box::new(DualAttachment([
-            tapes[0].deck.clone(),
-            tapes[1].deck.clone(),
-        ])));
+        let panel = Rc::new(RefCell::new(step_panel::Panel::default()));
+        machine.attach(Box::new(DualAttachment {
+            decks: [tapes[0].deck.clone(), tapes[1].deck.clone()],
+            panel: panel.clone(),
+        }));
         Ok(Self {
             machine,
             tapes,
+            panel,
             frame: 0,
             adc: [0.; 2],
             output: [0.; 2],
@@ -264,6 +272,9 @@ impl Engine {
     }
     pub fn press(&mut self, button: Button) {
         self.press_deck(DeckId::Right, button);
+    }
+    pub fn press_step(&mut self, step: usize) -> Result<()> {
+        self.panel.borrow_mut().press(step, self.frame * FRAME_NS)
     }
     pub fn sequence_mode(&mut self, enabled: bool, track: DeckId) -> Result<()> {
         self.machine

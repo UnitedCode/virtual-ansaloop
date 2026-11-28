@@ -72,9 +72,9 @@ details a { color:#cdb38f; }
 .both-transport {display:flex;gap:8px;margin-top:8px;}
 .both-transport button {flex:1;font-size:12px;padding:6px;}
 #selected-deck {margin:8px 0 0;color:#d5b991;}
-.sequencer-module {position:absolute;left:20.8%;top:68.2%;width:58.267%;aspect-ratio:150/24;filter:drop-shadow(0 4px 3px #0009);pointer-events:none;}
+.sequencer-module {position:absolute;left:15.8%;top:66%;width:68.37%;aspect-ratio:176/36;filter:drop-shadow(0 4px 3px #0009);pointer-events:none;}
 .sequencer-module .led-face {display:block;width:100%;height:100%;}
-.sequencer-module .led-board {display:none;position:absolute;left:2%;top:12.5%;width:96%;height:75%;}
+.sequencer-module .led-board {display:none;position:absolute;inset:0;width:100%;height:100%;}
 .sequencer-module.pcb-view {outline:1px dashed #c9ad77;filter:none;background:#14191566;}
 .sequencer-module.pcb-view .led-face {visibility:hidden;}
 .sequencer-module.pcb-view .led-board {display:block;}
@@ -161,11 +161,11 @@ details a { color:#cdb38f; }
   header>span { font-size:13px; }
 }
 .sequence-leds {position:absolute;inset:0;pointer-events:none;}
-.sequence-lamp {position:absolute;top:33.333%;width:1.94%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#401d18;box-shadow:inset 0 0 1px #000;}
+.sequence-lamp {position:absolute;top:22.222%;width:1.65%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#401d18;box-shadow:inset 0 0 1px #000;}
 .sequence-lamp.enabled {background:#a63223;box-shadow:0 0 2px #c9462455;}
 .sequence-lamp.playing {background:#ffb59a;box-shadow:0 0 4px 1px #ff6333;}
 .sequence-lamp.cursor {outline:1px solid #d7ab6977;outline-offset:1px;}
-.pcb-view .sequence-leds {display:none;}
+.pcb-view .sequence-leds,.pcb-view .lid-keys {display:none;}
 .seq-mode {display:flex;gap:6px;align-items:center;font-size:13px;margin:8px 0;}
 .seq-settings {display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:12px;margin:10px 0;}
 .seq-settings input[type=number] {width:62px;padding:4px;background:#303030;color:#ddd;border:1px solid #626262;}
@@ -188,3 +188,9 @@ select {background:#303030;color:#ddd;border:1px solid #626262;border-radius:2px
 #digital-progress-bar {height:100%;width:0;background:#cba16f;}
 #digital-clear {width:100%;}
 .digital-mode .cassette {opacity:.55;}
+.lid-keys {position:absolute;inset:0;pointer-events:none;}
+.lid-step-key {position:absolute;top:61.111%;width:4.545%;height:25%;padding:0;transform:translate(-50%,-50%);pointer-events:auto;border:1px solid #827359;border-radius:10%/12%;background:linear-gradient(#eee4cd,#d7ccb2 17%,#c6b89a 83%,#9c8b6d);box-shadow:inset 0 1px #fcf2da,0 1px 1px #3e352a;}
+.lid-step-key:hover:enabled {background:linear-gradient(#fff1d5,#e3d7bc 33%,#c9b997);}
+.lid-step-key:active:enabled {transform:translate(-50%,-44%);box-shadow:inset 0 1px 2px #877a5d;}
+.lid-step-key:disabled {opacity:1;pointer-events:none;}
+.lid-step-key:focus-visible {outline-offset:0;}

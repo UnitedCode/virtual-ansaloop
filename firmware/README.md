@@ -87,3 +87,15 @@ Read-only diagnostics at `0x20000100` are seven words: active mode, state
 capacity. Revision changes when capture completes, on clear or storage restore.
 Raw SAI channels contain the digital output in both channels; no tape head is
 used. The optional post-codec loop gate follows the right sequence track.
+
+## Lid step keys
+
+PD2 loads the two cascaded active-low SN74HC165 contact registers. PD3 clocks
+them and PD4 reads step 1 first. These are virtual carrier assignments. The
+ARM scans every 4.096 ms and requires three matching scans per contact before
+changing its debounced state. A rising press toggles the step on the track
+selected by PB15 and moves the edit cursor. It works during playback and
+while the transport keys control tape or digital audio. The virtual carrier
+queues contact pulses and shifts contact bits over GPIO. The browser shows
+the ARM pattern and playhead. The physical LED driver still needs wiring and
+validation.
