@@ -1,6 +1,6 @@
 # Sequencer step panel
 
-A rounded front strip sits between the smoked lid and the original controls.
+A square-edged front strip sits between the smoked lid and the original controls.
 The face uses round ivory caps, dark legends and small red indicators.
 Each cap sits directly below its numbered light. Fine dividers mark the
 four-step groups. Trial four keys to check spacing and feel.
@@ -39,7 +39,7 @@ remain to be built and tested.
 The panel follows the paper mockup and mounts to the case beneath the
 smoked lid's front lip. The lid opens on its existing hinge while the
 panel and its wiring stay fixed. The drawing sizes the key and PCB
-assembly. The outer curve, mounting tabs and side returns are shown
+assembly. The outer panel, mounting tabs and side returns are shown
 proportionally in the browser and need dimensions from the donor.
 
 Photo scale uses an estimated 257.4 mm across the image derived from a
