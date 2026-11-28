@@ -13,10 +13,7 @@ and close the two tape playback gates. In MIDI mode tapes play uninterrupted;
 in Tape mode there are gates but no generated notes; Both does both. Gates are
 restored open when stopped. Tapes must already be playing to hear tape rhythms.
 
-The visible physical module remains LED-only. CUE / REC / PLAY / STOP and the
-three-position selector provide a simple physical edit/play workflow; the
-sixteen bench buttons and numeric fields are virtual programming conveniences.
-Pitch entry on real hardware would use MIDI IN. Sequence changes are currently
+Each numbered lid key toggles its step on the selected track and selects that step for note editing. The matching light stays red while the step is enabled and brightens as playback reaches it. The bench grid mirrors the same button presses. Pitch entry on real hardware would use MIDI IN. Sequence changes are currently
 volatile; tape recordings retain the independent browser libraries.
 
 MIDI IN accepts note entry while stopped and optional Start/Continue/Stop/Clock.

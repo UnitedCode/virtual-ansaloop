@@ -383,7 +383,12 @@ pub async fn start_worker() -> Result<(), JsValue> {
                     r.export_key = None;
                 }
                 "digital-clear" => r.engine.clear_digital().map_err(js_error)?,
-                "select" => r.active = id,
+                "select" => {
+                    if r.active != id {
+                        r.export_key = None;
+                    }
+                    r.active = id;
+                }
                 "record" | "play" | "stop" => {
                     r.engine
                         .sequence_mode(get(&data, "sequenceMode").as_bool().unwrap_or(false), id)
@@ -400,6 +405,10 @@ pub async fn start_worker() -> Result<(), JsValue> {
                     .sequence_mode(get(&data, "sequenceMode").as_bool().unwrap_or(false), id)
                     .map_err(js_error)?,
                 "sequence-cue" => r.engine.cue_button().map_err(js_error)?,
+                "step-key" => r
+                    .engine
+                    .press_step(number(&data, "step") as usize)
+                    .map_err(js_error)?,
                 "sequence-config" => r
                     .engine
                     .configure_sequence(

@@ -66,6 +66,9 @@ pub(super) fn update(state: &Rc<RefCell<Ui>>, data: &JsValue) {
         }
     }
     let track = s.active;
+    el("sequence-track")
+        .unchecked_into::<HtmlSelectElement>()
+        .set_value(&track.to_string());
     let mask = s.sequence.masks[track];
     for i in 0..16 {
         let on = mask & (1 << i) != 0;
@@ -78,6 +81,10 @@ pub(super) fn update(state: &Rc<RefCell<Ui>>, data: &JsValue) {
         let _ = el(&format!("step-{i}")).set_attribute("class", &class);
         let _ = el(&format!("step-{i}"))
             .set_attribute("aria-pressed", if on { "true" } else { "false" });
+        let _ = el(&format!("lid-step-{i}"))
+            .set_attribute("aria-pressed", if on { "true" } else { "false" });
+        let _ =
+            el(&format!("lid-step-{i}")).set_attribute("class", &format!("lid-step-key{class}"));
         let _ = el(&format!("led-{i}")).set_attribute("class", &format!("sequence-lamp{class}"));
     }
     text(
@@ -134,6 +141,7 @@ pub(super) fn power(state: &Rc<RefCell<Ui>>, on: bool) {
         "sequence-mode",
         "sequence-bpm",
         "sequence-target",
+        "sequence-track",
         "sequence-note",
         "sequence-enabled",
         "sequence-clock",
@@ -144,6 +152,7 @@ pub(super) fn power(state: &Rc<RefCell<Ui>>, on: bool) {
     }
     for i in 0..16 {
         disabled(&format!("step-{i}"), !on);
+        disabled(&format!("lid-step-{i}"), !on);
     }
     if !on {
         let mut s = state.borrow_mut();
@@ -300,27 +309,64 @@ fn choose_port(state: &Rc<RefCell<Ui>>, is_input: bool) -> Result<(), JsValue> {
 }
 pub(super) fn init(state: &Rc<RefCell<Ui>>) {
     for i in 0..16 {
+        let position = (11. + i as f64 * 10.) / 176. * 100.;
+        let lid_key = doc().create_element("button").unwrap();
+        lid_key.set_id(&format!("lid-step-{i}"));
+        lid_key.set_attribute("class", "lid-step-key").unwrap();
+        lid_key
+            .set_attribute("style", &format!("left:{position}%"))
+            .unwrap();
+        lid_key
+            .set_attribute("aria-label", &format!("Toggle step {}", i + 1))
+            .unwrap();
+        lid_key
+            .set_attribute("title", &format!("Toggle step {}", i + 1))
+            .unwrap();
+        el("lid-keys").append_child(&lid_key).unwrap();
         let button = doc().create_element("button").unwrap();
         button.set_id(&format!("step-{i}"));
         button.set_text_content(Some(&(i + 1).to_string()));
         button
-            .set_attribute("aria-label", &format!("Edit sequencer step {}", i + 1))
+            .set_attribute("aria-label", &format!("Toggle step {} (bench)", i + 1))
             .unwrap();
         el("step-editor").append_child(&button).unwrap();
         let lamp = doc().create_element("i").unwrap();
         lamp.set_id(&format!("led-{i}"));
         lamp.set_attribute("class", "sequence-lamp").unwrap();
-        lamp.set_attribute(
-            "style",
-            &format!("left:{}%", (13. + i as f64 * 8.) / 150. * 100.),
-        )
-        .unwrap();
+        lamp.set_attribute("style", &format!("left:{position}%"))
+            .unwrap();
         el("sequence-leds").append_child(&lamp).unwrap();
-        let s = state.clone();
-        bind(button.as_ref(), "click", move |_| {
-            config(&s, 5, &[i as u8]);
-        });
+        for key in [button, lid_key] {
+            let s = state.clone();
+            bind(key.as_ref(), "click", move |_| {
+                let ui = s.borrow();
+                if let Some(worker) = &ui.worker {
+                    let message = packet("step-key");
+                    set(&message, "deck", ui.active as u32);
+                    set(&message, "step", i as u32);
+                    let _ = worker.post_message(&message);
+                }
+            });
+        }
     }
+    let s = state.clone();
+    bind(el("sequence-track").as_ref(), "change", move |_| {
+        let track = el("sequence-track")
+            .unchecked_into::<HtmlSelectElement>()
+            .selected_index();
+        if !(0..=1).contains(&track) {
+            return;
+        }
+        let mut ui = s.borrow_mut();
+        ui.active = track as usize;
+        ui.tape_seconds = f64::NAN;
+        ui.catalog.clear();
+        drop(ui);
+        disabled("export", true);
+        let _ = el("export").remove_attribute("href");
+        send(&s, "select");
+        send(&s, "sequence-mode");
+    });
     for id in ["sequence-note", "sequence-enabled"] {
         let s = state.clone();
         let event = if id == "sequence-note" {

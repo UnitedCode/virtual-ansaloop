@@ -31,10 +31,7 @@ on one virtual Daisy. This is a proposed replacement design, not a claim that th
 stock Panasonic can run both mechanisms independently. Its motor arrangement,
 routing, head types, sensors and actuator independence still need characterization.
 
-The proposed lid module is 150 × 24 × 15 mm including its mounting pad. It has
-real component and PCB envelopes and a six-wire hinge harness proposal. It is
-raised above the lid and assumes no cavity beneath it. Case scale is an estimate;
-module attachment, lid travel and wiring clearance remain to be verified.
+The proposed 176 × 36 × 16 mm panel sits above the lid. It adds 16 guided keys, 16 indicators, a supported PCB and an eight-wire hinge cable. Check attachment, lid travel and access on the donor.
 
 The speaker monitor gain represents the physical volume control's intended
 role. It does not change recorded media or exported tape audio. Whether the

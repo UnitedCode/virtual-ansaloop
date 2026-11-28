@@ -5,6 +5,7 @@
 mod control;
 mod digital;
 mod sequencer;
+mod step_panel;
 use control::{Command, Controller};
 use core::{
     arch::{asm, global_asm},
@@ -24,6 +25,7 @@ static mut SEQ: sequencer::Sequencer = sequencer::Sequencer::new();
 static mut CUE_HELD: bool = false;
 static mut DIGITAL: digital::Looper = digital::Looper::new();
 static mut DIGITAL_MODE: bool = false;
+static mut STEP_PANEL: step_panel::Panel = step_panel::Panel::new();
 global_asm!(
     r#"
 .syntax unified
@@ -80,6 +82,14 @@ pub unsafe extern "C" fn audio_irq() {
         }
         DIGITAL_MODE = digital_mode;
         seq.track = usize::from(selector & (1 << 15) != 0);
+        if TICKS & 63 == 0 {
+            let pressed = (*core::ptr::addr_of_mut!(STEP_PANEL)).pressed();
+            for step in 0..16 {
+                if pressed & (1 << step) != 0 {
+                    seq.toggle_step(step);
+                }
+            }
+        }
         let cue = c & (1 << 12) != 0;
         if cue && !CUE_HELD && sequence_mode {
             seq.cue();
@@ -218,7 +228,11 @@ pub unsafe extern "C" fn tape_main() -> ! {
     DIGITAL_MODE = false;
     write(0x20000000, 0);
     write(0x20000004, 0);
-    write(0x580244e0, 7); // GPIO A/B/C clocks.
+    STEP_PANEL = step_panel::Panel::new();
+    write(0x580244e0, 15); // GPIO A/B/C/D clocks.
+    write(0x58020c18, (1 << 2) | (1 << (3 + 16)));
+    write(0x58020c00, (read(0x58020c00) & !(63 << 4)) | (5 << 4));
+    write(0x58020c0c, (read(0x58020c0c) & !(3 << 8)) | (1 << 8));
     write(0x58020018, 255 << 16);
     write(0x58020000, (read(0x58020000) & !0xffffff) | 0x555555);
     write(0x58020400, read(0x58020400) & !(255 << 24));

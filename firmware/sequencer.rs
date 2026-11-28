@@ -129,7 +129,11 @@ impl Sequencer {
         self.cursor = (self.cursor + 1) % 16;
     }
     pub fn toggle(&mut self) {
-        self.masks[self.track] ^= 1 << self.cursor;
+        self.toggle_step(self.cursor);
+    }
+    pub fn toggle_step(&mut self, step: u8) {
+        self.cursor = step;
+        self.masks[self.track] ^= 1 << step;
     }
     fn clock(&mut self) {
         if !self.running {

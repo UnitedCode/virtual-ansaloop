@@ -119,3 +119,33 @@ fn tape_gates_leave_motors_and_recordings_continuous() {
         vec![0.3; 62500]
     );
 }
+
+#[test]
+fn lid_contacts_toggle_the_selected_track_over_gpio_during_playback() {
+    let mut e = boot();
+    e.sequence_mode(true, DeckId::Right).unwrap();
+    e.press(Button::Play);
+    advance(&mut e, 1800);
+    e.sequence_mode(false, DeckId::Left).unwrap();
+    let before = e.sequence_state().unwrap();
+    assert!(before.running);
+    e.press_step(0).unwrap();
+    e.press_step(15).unwrap();
+    e.press_step(0).unwrap();
+    advance(&mut e, 1024);
+    let mid = e.sequence_state().unwrap();
+    assert_eq!(mid.masks[0], before.masks[0]);
+    assert_eq!(mid.masks[1], before.masks[1] ^ 1 ^ (1 << 15));
+    assert_eq!(mid.cursor, 15);
+    advance(&mut e, 3000);
+    let after = e.sequence_state().unwrap();
+    assert_eq!(after.masks[0], before.masks[0]);
+    assert_eq!(after.masks[1], before.masks[1] ^ (1 << 15));
+    assert_eq!(after.cursor, 0);
+    assert!(after.running);
+    assert_eq!(after.notes, before.notes);
+    assert!(e.press_step(16).is_err());
+    for deck in DeckId::ALL {
+        assert_eq!(e.snapshot_deck(deck).gpio, 0);
+    }
+}
