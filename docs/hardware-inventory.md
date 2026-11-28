@@ -31,7 +31,7 @@ on one virtual Daisy. This is a proposed replacement design, not a claim that th
 stock Panasonic can run both mechanisms independently. Its motor arrangement,
 routing, head types, sensors and actuator independence still need characterization.
 
-A replacement lower lid rail houses the 176 × 36 × 15 mm step assembly, with 16 guided keys, 16 indicators and a supported PCB. The proposed wiring passes inside the lid frame and through the hinge. Check rail depth, lid travel and cassette removal on the donor.
+A fixed front strip above the transport houses the 176 × 36 × 15 mm step assembly with 16 round keys, 16 indicators and a supported PCB. Wiring runs directly into the case. Check mounting depth and tape access on the donor.
 
 The speaker monitor gain represents the physical volume control's intended
 role. It does not change recorded media or exported tape audio. Whether the

@@ -26,19 +26,15 @@ fn svg(width: f64, height: f64, body: &str) -> String {
 }
 
 fn face() -> String {
-    let mut s = String::from(
-        r##"<defs><linearGradient id="tray" x2="0" y2="1"><stop stop-color="#141613"/><stop offset="1" stop-color="#252823"/></linearGradient></defs>
-<rect x="2" y="16" width="172" height="12" rx=".85" fill="url(#tray)" stroke="#53534b" stroke-width=".32"/>
-<path d="M2 16.4h172" stroke="#100f0e" stroke-width=".4"/>"##,
-    );
+    let mut s = String::new();
     for step in 0..16 {
         let x = FIRST + f64::from(step) * PITCH;
-        write!(s, r##"<circle cx="{x}" cy="{LED_Y}" r="1.95" fill="#211e18" stroke="#757065" stroke-width=".3"/><circle cx="{x}" cy="{LED_Y}" r="1.45" fill="#4e211d"/><text x="{x}" y="13.85" text-anchor="middle" font-weight="600" font-size="2.65" fill="#dbceb3">{:02}</text>"##, step + 1).unwrap();
+        write!(s, r##"<circle cx="{x}" cy="{LED_Y}" r="1.95" fill="#3a2420" stroke="#80755e" stroke-width=".3"/><circle cx="{x}" cy="{LED_Y}" r="1.45" fill="#4e211d"/><text x="{x}" y="13.85" text-anchor="middle" font-weight="600" font-size="2.65" fill="#343022">{:02}</text>"##, step + 1).unwrap();
     }
     for x in [46., 86., 126.] {
         write!(
             s,
-            r##"<path d="M{x} 6v8.5" stroke="#64645a" stroke-width=".35"/>"##
+            r##"<path d="M{x} 6v8.5" stroke="#8d8067" stroke-width=".35"/>"##
         )
         .unwrap();
     }
@@ -85,14 +81,14 @@ fn drawing() -> String {
         r##"<rect width="204" height="165" fill="#f1ede1"/><g fill="#354435"><text x="14" y="10" font-size="4.7">AnsaLoop step panel</text><text x="14" y="16" font-size="2.8">Envelope study · all dimensions in mm</text></g>
 <path class="line" d="M14 26v-5m176 5v-5M14 22h176M192 27h5m-5 36h5m-2-36v36"/>
 <text x="102" y="21" text-anchor="middle" font-size="3" fill="#435271">176</text>
-<text x="200" y="45" text-anchor="middle" font-size="3" fill="#435271" transform="rotate(90 200 45)">36</text><g transform="translate(14 27)"><rect width="176" height="36" fill="#292b28"/>"##,
+<text x="200" y="45" text-anchor="middle" font-size="3" fill="#435271" transform="rotate(90 200 45)">36</text><g transform="translate(14 27)"><rect width="176" height="36" fill="#c8bda1"/>"##,
     );
     s.push_str(&face());
     for step in 0..16 {
         let x = FIRST + f64::from(step) * PITCH;
-        write!(s,r##"<rect x="{}" y="17.5" width="8" height="9" rx=".7" fill="#ddd0b6" stroke="#8c7c61" stroke-width=".35"/>"##, x-4.).unwrap();
+        write!(s,r##"<circle cx="{x}" cy="{KEY_Y}" r="4" fill="#e0d5bc" stroke="#8c7c61" stroke-width=".35"/>"##).unwrap();
     }
-    s.push_str(r##"</g><text x="14" y="71" font-size="2.8" fill="#354435">10 pitch · 8 × 9 guided caps · Ø3.3 openings · 16 tactile switches</text>
+    s.push_str(r##"</g><text x="14" y="71" font-size="2.8" fill="#354435">10 pitch · Ø8 guided caps · Ø3.3 openings · 16 tactile switches</text>
 <text x="14" y="78" font-size="2.8" fill="#354435">170 × 30 × 1.6 PCB · reverse components shown through the board</text><g transform="translate(14 81)">"##);
     s.push_str(&board(true));
     s.push_str(r##"</g><g transform="translate(14 123)">
@@ -105,11 +101,11 @@ fn drawing() -> String {
 <path d="M0 3h6m4 0h6.7v2m10.6-2h8.7" class="line"/>
 <path class="line" d="M39 0h3m-3 15h3m-1.5-15v15"/><text x="44" y="9" font-size="2.8" fill="#435271">15 mm</text></g>
 <g fill="#354435" font-size="2.8">
-<text x="83" y="126">SECTION · recessed in lid rail</text>
+<text x="83" y="126">SECTION · fixed front panel</text>
 <text x="83" y="132">1.5 floor + 3.5 underside + 1.6 PCB = 6.6</text>
 <text x="83" y="138">4.3 switch + guided cap and travel allowance</text>
-<text x="14" y="150">Support PCB behind the keys. Check room for the concealed hinge route.</text>
-<text x="14" y="157">Check lid depth, rigidity, hinge sweep and tape removal on the donor.</text>
+<text x="14" y="150">Support PCB behind the keys. Route wiring into the case below.</text>
+<text x="14" y="157">Check panel depth, mounting, lid lip and tape clearance on the donor.</text>
 </g>"##);
     svg(204., 165., &s)
 }
