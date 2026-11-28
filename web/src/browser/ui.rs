@@ -1053,7 +1053,8 @@ pub fn start_ui() {
                 || target.get_attribute("contenteditable").is_some()
                 || (event.key() == " "
                     && (target.class_list().contains("lid-step-key")
-                        || target.id().starts_with("step-")))
+                        || target.id().starts_with("step-")
+                        || target.id() == "lid-toggle"))
             {
                 return;
             }
