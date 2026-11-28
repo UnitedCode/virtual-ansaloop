@@ -10,8 +10,11 @@
   <div class="bench">
     <div class="device-column"><div class="photo-stage" id="device-view" aria-label="Panasonic KX-T1421 controls">
       <img class="device-photo" src="easa-phone-straightened.png" alt="Panasonic KX-T1421 reference view" draggable="false">
-      <button id="secondary-slot" class="well-target secondary" aria-label="Select left tape deck" title="Select left tape deck" disabled></button>
-      <button id="primary-slot" class="well-target primary" aria-label="Select right tape deck" title="Select right tape deck" disabled></button>
+      <div class="deck-interior" aria-hidden="true">
+        <img src="easa-phone-straightened.png" alt="" draggable="false">
+      </div>
+      <button id="secondary-slot" class="well-target secondary" aria-label="Select left tape deck" aria-pressed="false" title="Select left tape deck" disabled></button>
+      <button id="primary-slot" class="well-target primary" aria-label="Select right tape deck" aria-pressed="true" title="Select right tape deck" disabled></button>
       <div class="cassette cassette-left" aria-label="Left deck loop cassette">
         <img src="endless-cassette.png" alt="Panasonic endless loop cassette" draggable="false">
         <span class="tape-duration" id="cassette-number-left">8s</span>
@@ -22,11 +25,17 @@
         <span class="tape-duration" id="cassette-number">6s</span>
         <i class="reel" id="reel-left"></i><i class="reel" id="reel-right"></i>
       </div>
-      <svg class="lid-harness" viewBox="0 0 1230 1278" aria-label="Eight-wire panel cable with hinge service loop"><path d="M1028 909C1054 909 1064 898 1064 878V440C1050 390 1038 360 1060 360C1090 360 1090 400 1070 400" fill="none" stroke="#0d120e" stroke-width="14"/><path d="M1028 909C1054 909 1064 898 1064 878V440C1050 390 1038 360 1060 360C1090 360 1090 400 1070 400" fill="none" stroke="#77776a" stroke-width="2" opacity=".55"/></svg>
-      <div id="led-module" class="sequencer-module" aria-label="Step sequencer panel, 176 by 36 by 16 millimeters installed; estimated photo scale">
-        <img class="led-face" src="sequencer-module.svg" alt="Numbered faceplate with sixteen red step lights">
-        <div id="sequence-leds" class="sequence-leds" aria-hidden="true"></div><div id="lid-keys" class="lid-keys" role="group" aria-label="Sequencer step keys"></div>
-        <img class="led-board" src="sequencer-pcb.svg" alt="170 by 30 mm PCB showing switches, LEDs and three mounting points">
+      <div class="lid-motion">
+        <div id="lid-front" class="lid-front">
+          <div class="lid-rail" aria-hidden="true"></div>
+          <div id="led-module" class="sequencer-module" aria-label="Step sequencer in the lower lid rail">
+            <img class="led-face" src="sequencer-module.svg" alt="Sixteen red step lights">
+            <div id="sequence-leds" class="sequence-leds" aria-hidden="true"></div>
+            <div id="lid-keys" class="lid-keys" role="group" aria-label="Sequencer step keys"></div>
+            <img class="led-board" src="sequencer-pcb.svg" alt="170 by 30 mm PCB showing switches, LEDs and three mounting points">
+          </div>
+        </div>
+        <div class="lid-back" aria-hidden="true"><div class="lid-rail"></div></div>
       </div>
       <span class="hardware-led spare-led" title="Spare LED — unassigned"></span>
       <span id="record-led" class="hardware-led record-led" title="Record LED"></span>
@@ -49,12 +58,16 @@
         <button id="stop" aria-label="Stop" aria-keyshortcuts="S" title="Stop (S)" disabled>STOP</button>
         <button id="sequence-cue" aria-label="CUE: next sequencer step or restart digital loop" title="CUE: next SEQ step / restart digital loop" disabled>CUE</button>
       </div></div>
-      <details class="fit-details"><summary>Step panel · 176 × 36 × 16 mm mounted</summary>
-        <p>Sixteen 8 × 9 mm guided keys on 10 mm centers, each with a 3 mm red light. A 170 × 30 × 1.6 mm PCB carries the switches and LEDs. The drawing shows the reverse electronics, mounting points and cable space.</p>
+      <div class="lid-actions">
+        <button id="lid-toggle" aria-expanded="false" aria-controls="device-view">Open lid</button>
+        <a href="#tape-panel">Tape lengths</a>
+      </div>
+      <details class="fit-details"><summary>Lid panel · PCB and fit</summary>
+        <p>Sixteen 8 × 9 mm keys and 3 mm LEDs sit above a 170 × 30 × 1.6 mm PCB. The lower rail needs a 176 × 36 × 15 mm envelope, with wiring routed inside the lid and through the hinge.</p>
         <label><input id="show-led-pcb" type="checkbox"> Show PCB and component space</label>
-        <p>Phone scale is estimated from a standard cassette. Check lid flex, hand clearance and hinge sweep on the real machine before fabrication.</p>
+        <p>Photo scale is estimated from a standard cassette. Check rail depth, tape removal and hinge clearance on the real machine before fabrication.</p>
         <a href="sequencer-layout.svg" target="_blank">Open dimensioned assembly drawing</a>
-        <img class="fit-drawing" src="sequencer-layout.svg" alt="Dimensioned key panel, PCB and 16 mm installed section">
+        <img class="fit-drawing" src="sequencer-layout.svg" alt="Dimensioned key panel, PCB and 15 mm rail section">
       </details>
     </div>
     <aside class="controls" aria-label="Audio and cassette controls">
@@ -124,7 +137,7 @@
       <details><summary>Details</summary>
         <p>Choose Tape loops or Digital loop, or use the two-position side switch. Switching stops the old mode and retains all recordings. Click a cassette to return to its tape deck. In digital mode the front keys operate the RAM looper; in tape mode they operate the selected deck. R: Record · S: Stop · Space: Play.</p>
         <p>Digital recording stores mono audio in Daisy SDRAM. A file closes and starts looping when input ends; Repeat input keeps recording up to 60 seconds. REC while stopped replaces the digital loop; during playback it adds a layer. Overdubs saturate at full scale. Clear only works while stopped. Digital loops save separately from tape libraries and export as WAV. The functional emulator does not validate physical SDRAM initialization or access timing.</p>
-        <p>Each lid key toggles its step on the selected track and selects that step for pitch editing. Enabled steps stay red and the current step flashes brighter. The bench keys mirror the same controls. Open Step panel for the PCB and depth drawing.</p>
+        <p>Each lid key toggles its step on the selected track and selects that step for pitch editing. Enabled steps stay red and the current step flashes brighter. The bench keys mirror the same controls. Open Lid panel for the PCB and depth drawing.</p>
         <p>Recording replaces tape audio. Files stop recording when they finish; Repeat input keeps them running. Short clips leave silence in the rest of the loop. Use headphones with the microphone.</p>
         <p>Runs the AnsaLoop ARM firmware in Virtual Daisy, using a fast linear tape model. The separate circuit lab runs ngspice. Panasonic electrical parameters are not measured yet.</p>
         <p>One ARM firmware image controls both virtual transports, the digital looper and the sequencer. GPIO contacts control REC / PLAY / STOP / CUE and Tape/Digital selection. MIDI uses the emulated 31,250-baud UART. The front selector is provisionally left tape / SEQ / right tape; the three-position side switch and spare LED remain unassigned. Loop gates use each tape's track or the right track for the single digital loop. Physical mechanism operation is unverified.</p>
