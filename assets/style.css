@@ -143,25 +143,24 @@ details a { color:#cdb38f; }
 }
 .panel-shell {
   position: absolute;
-  inset: var(--lid-edge) 1.25% auto;
+  inset: var(--lid-edge) 4.2% auto;
   height: var(--panel-height);
-  border-radius: 3.4% / 30%;
-  background: linear-gradient(90deg, #30271a50, transparent 6% 94%, #30271a58),
-              linear-gradient(#655e50, #aaa28d 8%, #cbc3aa 25%, #d6cdb6 36%, #c4b99f 80%, #a79c83 96%, #5f584a);
-  box-shadow: inset 0 1px 2px #29261c, inset 0 -2px 2px #342e2380;
+  background: linear-gradient(#625a4b, #bfb398 7%, #a99c81 91%, #695f4b 97%, #3c352a);
+  box-shadow: inset 1px 0 #e3d6ba8c, inset -1px 0 #605748, inset 0 1px #ddd0b69c;
 }
-.panel-shell::before,.panel-shell::after {
+.panel-shell::before {
+  /* Sample the unmarked center key on the Panasonic for the plastic finish. */
   content: "";
   position: absolute;
-  top: -12%;
-  width: 6%;
-  height: 32%;
-  background: linear-gradient(#b5ae9b, #bdb49c 44%, transparent);
-  z-index: -1;
+  inset: 8% 1% 7%;
+  background-image: linear-gradient(#3a302650, #4b42301a 12%, transparent 38%, #5a4d3412 78%, #57493438),
+                    url("easa-phone-straightened.png");
+  background-size: 100% 100%, 554.05% 1597.5%;
+  background-position: center, 47.42% 94.41%;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 0 1px #675d4c, inset 0 1px #c4b69b, inset 0 -1px #dfd3b996;
 }
-.panel-shell::before { left: 0; border-radius: 75% 18% 0 0 / 100% 12% 0 0; }
-.panel-shell::after { right: 0; border-radius: 18% 75% 0 0 / 12% 100% 0 0; }
-.sequencer-module {position:absolute;left:50%;top:50%;width:70.123%;aspect-ratio:176/36;transform:translate(-50%,-50%);}
+.sequencer-module {position:absolute;left:50%;top:50%;width:74.64%;aspect-ratio:176/36;transform:translate(-50%,-50%);}
 .sequencer-module .led-face {display:block;width:100%;height:100%;}
 .sequencer-module .led-board {display:none;position:absolute;inset:0;width:100%;height:100%;}
 .sequencer-module.pcb-view {outline:1px dashed #c9ad77;background:#14191566;}
@@ -284,7 +283,7 @@ select {background:#303030;color:#ddd;border:1px solid #626262;border-radius:2px
 #digital-clear {width:100%;}
 .digital-mode .cassette {opacity:.55;}
 .lid-keys {position:absolute;inset:0;pointer-events:none;}
-.lid-step-key {position:absolute;top:61.111%;width:4.545%;height:22.222%;padding:0;transform:translate(-50%,-50%);pointer-events:auto;border:1px solid #82775f;border-radius:50%;background:linear-gradient(#eee6d2,#ddd1b6 31%,#c3b699);box-shadow:inset 0 1px #fffaef,0 1px 1px #514633a0;}
+.lid-step-key {position:absolute;top:61.111%;width:4.545%;height:22.222%;padding:0;transform:translate(-50%,-50%);pointer-events:auto;border:1px solid #796e59;border-radius:50%;background:linear-gradient(#e4d8bc,#d1c4a8 37% 81%,#b2a387);box-shadow:inset 0 1px #f6e8cc,0 1px 1px #39302491;}
 .lid-step-key:hover:enabled {background:linear-gradient(#fff1d5,#e3d7bc 33%,#c9b997);}
 .lid-step-key:active:enabled {transform:translate(-50%,-44%);box-shadow:inset 0 1px 2px #877a5d;}
 .lid-step-key:disabled {opacity:1;pointer-events:none;}
