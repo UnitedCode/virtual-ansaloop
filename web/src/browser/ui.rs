@@ -985,11 +985,10 @@ pub fn start_ui() {
         if let Some((start, value)) = *d.borrow() {
             e.prevent_default();
             let p: PointerEvent = e.unchecked_into();
-            let scale = el("device-view").get_bounding_client_rect().width() / 1230.;
-            front_position(
-                &s,
-                value + f64::from(p.client_x() - start) / (22. * scale).max(0.1),
-            );
+            let track = el("selector-assembly").get_bounding_client_rect().width();
+            let plate = el("selector-plate").get_bounding_client_rect().width();
+            let step_width = ((track - plate) / 2.).max(0.1);
+            front_position(&s, value + f64::from(p.client_x() - start) / step_width);
         }
     });
     for event in ["pointerup", "pointercancel", "lostpointercapture"] {

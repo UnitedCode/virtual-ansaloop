@@ -10,11 +10,9 @@
   <div class="bench">
     <div class="device-column">
       <div class="photo-stage" id="device-view" aria-label="Panasonic KX-T1421 controls">
-        <div class="case-top">
-          <img class="device-photo" src="easa-phone-straightened.png" alt="Panasonic KX-T1421 reference view" draggable="false">
-          <div class="deck-interior" aria-hidden="true">
-            <img src="easa-phone-straightened.png" alt="" draggable="false">
-          </div>
+        <img class="device-photo rear-photo" src="ansaloop-angled.png" alt="AnsaLoop from the front, with a square sequencer panel beneath the Panasonic lid" draggable="false">
+        <div class="deck-plane">
+          <div class="deck-interior" aria-hidden="true"></div>
           <button id="secondary-slot" class="well-target secondary" aria-label="Select left tape deck" aria-pressed="false" title="Select left tape deck" disabled></button>
           <button id="primary-slot" class="well-target primary" aria-label="Select right tape deck" aria-pressed="true" title="Select right tape deck" disabled></button>
           <div class="cassette cassette-left" aria-label="Left deck loop cassette">
@@ -27,34 +25,22 @@
             <span class="tape-duration" id="cassette-number">6s</span>
             <i class="reel" id="reel-left"></i><i class="reel" id="reel-right"></i>
           </div>
-          <div class="lid-motion" aria-hidden="true">
-            <div class="lid-front"></div>
-            <div class="lid-back"></div>
-          </div>
-          <input id="side-selector" class="hardware-selector side-selector" type="range" min="0" max="2" step="1" value="1" aria-label="Side three-position switch, unassigned" title="Side switch — three positions, unassigned">
-          <input id="side-binary" class="side-binary" type="checkbox" aria-label="Side switch: tape or digital looping" title="Tape / Digital — proposed assignment">
-          <input id="volume" class="side-volume" type="range" min="0" max="1" step="0.01" value="0.75" aria-label="Speaker volume" title="Speaker volume">
-          <button id="power-jack" class="rear-jack power-jack" aria-label="Power connection" title="Power connection" disabled></button>
-          <button id="midi-jack" class="rear-jack midi-jack" aria-label="MIDI input, proposed connector" title="MIDI input — proposed connector"></button>
-          <button id="mic-jack" class="rear-jack mic-jack" aria-label="Microphone input connection" title="Microphone input" disabled></button>
         </div>
-        <div class="panel-shell">
+        <img class="device-photo lid-photo" src="ansaloop-angled.png" alt="" draggable="false">
+        <div class="lid-motion" aria-hidden="true"></div>
+        <div class="case-base">
+          <img class="device-photo base-photo" src="ansaloop-angled.png" alt="" draggable="false">
           <div id="led-module" class="sequencer-module" aria-label="Step sequencer above the transport controls">
-            <img class="led-face" src="sequencer-module.svg" alt="Sixteen red step lights">
             <div id="sequence-leds" class="sequence-leds" aria-hidden="true"></div>
             <div id="lid-keys" class="lid-keys" role="group" aria-label="Sequencer step keys"></div>
             <img class="led-board" src="sequencer-pcb.svg" alt="170 by 30 mm PCB showing switches, LEDs and three mounting points">
           </div>
-        </div>
-        <div class="case-base">
-          <img class="device-photo" src="easa-phone-straightened.png" alt="" draggable="false">
           <span class="hardware-led spare-led" title="Spare LED — unassigned"></span>
           <span id="record-led" class="hardware-led record-led" title="Record LED"></span>
           <span id="play-led" class="hardware-led play-led" title="Play LED"></span>
           <span id="power-led" class="hardware-led power-led" title="Power LED"></span>
           <div id="selector-assembly" class="selector-assembly">
-            <img class="selector-track-image" src="easa-phone-straightened.png" alt="" draggable="false">
-            <span class="selector-plate"><img src="easa-phone-straightened.png" alt="" draggable="false"></span>
+            <span id="selector-plate" class="selector-plate" aria-hidden="true"></span>
             <input id="front-selector" class="front-selector" type="range" min="0" max="2" step="1" value="2" aria-label="Front selector: left tape, sequencer, right tape" title="Left tape / SEQ / Right tape — proposed assignment">
           </div>
           <div class="transport">
@@ -63,6 +49,14 @@
             <button id="stop" aria-label="Stop" aria-keyshortcuts="S" title="Stop (S)" disabled>STOP</button>
             <button id="sequence-cue" aria-label="CUE: next sequencer step or restart digital loop" title="CUE: next SEQ step / restart digital loop" disabled>CUE</button>
           </div>
+        </div>
+        <div class="side-controls">
+          <input id="side-selector" class="hardware-selector side-selector" type="range" min="0" max="2" step="1" value="1" aria-label="Side three-position switch, unassigned" title="Side switch — three positions, unassigned">
+          <input id="side-binary" class="side-binary" type="checkbox" aria-label="Side switch: tape or digital looping" title="Tape / Digital — proposed assignment">
+          <input id="volume" class="side-volume" type="range" min="0" max="1" step="0.01" value="0.75" aria-label="Speaker volume" title="Speaker volume">
+          <button id="power-jack" class="rear-jack power-jack" aria-label="Power connection" title="Power connection" disabled></button>
+          <button id="midi-jack" class="rear-jack midi-jack" aria-label="MIDI input, proposed connector" title="MIDI input — proposed connector"></button>
+          <button id="mic-jack" class="rear-jack mic-jack" aria-label="Microphone input connection" title="Microphone input" disabled></button>
         </div>
       </div>
       <div class="lid-actions">
@@ -142,7 +136,7 @@
         <p>The two codec inputs switch between line input while recording and head returns while playing. Tape gates need a separate analog circuit after playback; MIDI sockets need the proper input isolator and output driver. This is a wiring proposal, not a measured Panasonic PCB fit.</p>
       </details>
       <details><summary>Details</summary>
-        <p>Choose Tape loops or Digital loop, or use the two-position side switch. Switching stops the old mode and retains all recordings. Click a cassette to return to its tape deck. In digital mode the front keys operate the RAM looper; in tape mode they operate the selected deck. R: Record · S: Stop · Space: Play.</p>
+        <p>Choose Tape loops or Digital loop, or use the two-position side switch. Switching stops the old mode and retains all recordings. Open the lid and click a cassette to select its deck. In digital mode the front keys operate the RAM looper; in tape mode they operate the selected deck. R: Record · S: Stop · Space: Play.</p>
         <p>Digital recording stores mono audio in Daisy SDRAM. A file closes and starts looping when input ends; Repeat input keeps recording up to 60 seconds. REC while stopped replaces the digital loop; during playback it adds a layer. Overdubs saturate at full scale. Clear only works while stopped. Digital loops save separately from tape libraries and export as WAV. The functional emulator does not validate physical SDRAM initialization or access timing.</p>
         <p>Each front-panel key toggles its step on the selected track and selects that step for pitch editing. Enabled steps stay red and the current step flashes brighter. The bench keys mirror the same controls. Open Step panel for the PCB and depth drawing.</p>
         <p>Recording replaces tape audio. Files stop recording when they finish; Repeat input keeps them running. Short clips leave silence in the rest of the loop. Use headphones with the microphone.</p>
@@ -151,7 +145,7 @@
         <p>Audio stays on this computer. Tapes save after stopping and on Power off. Export recordings you want to keep.</p>
         <p id="engine-status"></p>
         <p><a href="https://github.com/UnitedCode/virtual-ansaloop" target="_blank" rel="noopener">Interface source</a> · <a href="https://github.com/UnitedCode/ansaloop" target="_blank" rel="noopener">Firmware and circuits</a></p>
-        <p><a href="easa-phone-kx-t1421.jpg" target="_blank">Original photo</a> · <a href="https://www.ebay.com/itm/316383651565" target="_blank" rel="noopener">Photo source</a>. The straightened view and cassette artwork use this photo as their reference.</p>
+        <p><a href="easa-phone-kx-t1421.jpg" target="_blank">Original photo</a> · <a href="https://www.ebay.com/itm/316383651565" target="_blank" rel="noopener">Photo source</a>. The cassette wells and tape artwork use this photo as their reference. The angled view follows the approved workbench mockup.</p>
       </details>
     </aside>
   </div>
