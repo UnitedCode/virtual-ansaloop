@@ -73,7 +73,7 @@ response; they do not alter recording signals or seek tapes. The separate
 [circuit lab](https://github.com/UnitedCode/ansaloop) runs ngspice with the earlier
 single-deck image; this sequencer image has not been coupled to ngspice.
 
-The fixed strip below the lid houses sixteen round ivory keys and red LEDs on 10 mm centers. The proposed assembly needs **176 × 36 × 15 mm** behind the face. Press any key to toggle and select its step on the selected track. Use **Open lid** to access both cassette wells and click a well to select its deck. Photo scale is estimated
+The fixed strip below the lid houses sixteen round ivory keys and red LEDs on 10 mm centers. The proposed assembly needs **176 × 36 × 15 mm** behind the face. Press any key to toggle and select its step on the selected track. The virtual unit follows the low angle of the workbench mockup. Use **Open lid** to access both cassette wells and click a well to select its deck. Photo scale is estimated
 from a cassette. Exact case fit, hinge clearance, mechanism independence, head
 circuits and donor electrical parameters remain unmeasured. This is not the
 finished physical board support package. Expand the PCB drawing under the photo.

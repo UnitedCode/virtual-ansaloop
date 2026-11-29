@@ -51,6 +51,7 @@ fn main() -> Result<()> {
                 "audio-worklet.js",
                 "easa-phone-kx-t1421.jpg",
                 "easa-phone-straightened.png",
+                "ansaloop-angled.png",
                 "endless-cassette.png",
                 "sequencer-module.svg",
                 "sequencer-pcb.svg",
