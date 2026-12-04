@@ -15,6 +15,7 @@ struct Ui {
     active: usize,
     mic_decks: [bool; 3],
     digital: bool,
+    sequence_mode: bool,
     mic_pending: bool,
     power_pending: bool,
     volume: f32,
@@ -34,38 +35,124 @@ fn el(id: &str) -> Element {
 fn text(id: &str, value: &str) {
     el(id).set_text_content(Some(value));
 }
+const TRANSPORT: [(&str, &str); 4] = [
+    ("work-record", "record"),
+    ("work-play", "play"),
+    ("work-stop", "stop"),
+    ("work-cue", "sequence-cue"),
+];
+
 fn disabled(id: &str, value: bool) {
-    let _ = el(id).set_attribute("aria-disabled", if value { "true" } else { "false" });
-    if value {
-        let _ = el(id).set_attribute("disabled", "");
-    } else {
-        let _ = el(id).remove_attribute("disabled");
+    let mirror = TRANSPORT
+        .iter()
+        .find_map(|&(work, photo)| (photo == id).then_some(work));
+    for id in std::iter::once(id).chain(mirror) {
+        let _ = el(id).set_attribute("aria-disabled", if value { "true" } else { "false" });
+        let _ = el(id).toggle_attribute_with_force("disabled", value);
     }
+}
+fn hidden(id: &str, hide: bool) {
+    let _ = el(id).toggle_attribute_with_force("hidden", hide);
 }
 fn input(id: &str) -> HtmlInputElement {
     el(id).unchecked_into()
 }
-fn front_position(state: &Rc<RefCell<Ui>>, value: f64) {
-    let value = value.round().clamp(0., 2.);
+fn set_front_plate(value: f64) {
     input("front-selector").set_value(&value.to_string());
     let _ = el("selector-assembly")
         .unchecked_into::<HtmlElement>()
         .style()
         .set_property("--position", &value.to_string());
     let _ = el("front-selector").set_attribute("data-position", &(value as u32 + 1).to_string());
-    input("sequence-mode").set_checked(value == 1.);
-    if value != 1. {
-        state.borrow_mut().active = if value == 0. { 1 } else { 0 };
-        send(state, "select");
+}
+fn deck_position(active: usize) -> f64 {
+    if active == 0 {
+        2.
+    } else {
+        0.
     }
+}
+fn show_workspace(state: &Rc<RefCell<Ui>>) {
+    let ui = state.borrow();
+    let seq = ui.sequence_mode;
+    let tape = !seq && !ui.digital;
+    let digital = !seq && ui.digital;
+    for (mode, panel, visible) in [
+        ("tape-mode", "tape-panel", tape),
+        ("digital-mode", "digital-panel", digital),
+        ("sequencer-mode", "sequencer-panel", seq),
+    ] {
+        let _ = el(mode).set_attribute("aria-pressed", if visible { "true" } else { "false" });
+        hidden(panel, !visible);
+    }
+    hidden("record-input", seq);
+    hidden("drop", seq);
+    hidden("mic", seq);
+    hidden("archive-panel", seq);
+    text(
+        "keyboard-toggle",
+        if seq {
+            "Keyboard step entry"
+        } else {
+            "Keyboard"
+        },
+    );
+    hidden("work-cue", tape);
+    text(
+        "selected-deck",
+        if seq {
+            "Sequencer"
+        } else if digital {
+            "Digital loop"
+        } else if ui.active == 0 {
+            "Right deck"
+        } else {
+            "Left deck"
+        },
+    );
+    text("work-record", if seq { "Toggle step" } else { "Record" });
+    text("work-play", if seq { "Run" } else { "Play" });
+    text("work-cue", if seq { "Next step" } else { "Restart" });
+    text(
+        "device-note",
+        if ui.ready { "" } else { "Power on to begin." },
+    );
+}
+fn select_deck(state: &Rc<RefCell<Ui>>, deck: usize) {
+    let mut ui = state.borrow_mut();
+    if ui.active != deck {
+        ui.active = deck;
+        ui.tape_seconds = f64::NAN;
+        ui.catalog.clear();
+        disabled("export", true);
+        let _ = el("export").remove_attribute("href");
+    }
+    if !ui.sequence_mode {
+        set_front_plate(deck_position(ui.active));
+    }
+    drop(ui);
+    send(state, "select");
     send(state, "sequence-mode");
+    show_workspace(state);
+}
+fn front_position(state: &Rc<RefCell<Ui>>, value: f64) {
+    let value = value.round().clamp(0., 2.);
+    state.borrow_mut().sequence_mode = value == 1.;
+    if value == 1. {
+        set_front_plate(value);
+        send(state, "sequence-mode");
+        show_workspace(state);
+    } else {
+        select_deck(state, usize::from(value == 0.));
+    }
 }
 fn send(state: &Rc<RefCell<Ui>>, kind: &str) {
-    if let Some(w) = &state.borrow().worker {
+    let ui = state.borrow();
+    if let Some(w) = &ui.worker {
         let o = packet(kind);
-        set(&o, "deck", state.borrow().active as u32);
-        set(&o, "sequenceMode", input("sequence-mode").checked());
-        set(&o, "digital", state.borrow().digital);
+        set(&o, "deck", ui.active as u32);
+        set(&o, "sequenceMode", ui.sequence_mode);
+        set(&o, "digital", ui.digital);
         let _ = w.post_message(&o);
     }
 }
@@ -75,6 +162,9 @@ fn set_lid(open: bool) {
         .toggle_with_force("lid-open", open);
     let _ = el("lid-toggle").set_attribute("aria-expanded", if open { "true" } else { "false" });
     text("lid-toggle", if open { "Close lid" } else { "Open lid" });
+    if open {
+        let _ = el("tape-swap").set_attribute("open", "");
+    }
 }
 fn swap_tape(state: &Rc<RefCell<Ui>>, seconds: f64) {
     let ui = state.borrow();
@@ -104,7 +194,7 @@ fn stop_mic(state: &mut Ui) {
     if let Some(source) = state.source.take() {
         let _ = source.disconnect();
     }
-    text("mic", "Use microphone");
+    text("mic", "Mic");
 }
 fn off(state: &Rc<RefCell<Ui>>) {
     disabled("digital-clear", true);
@@ -178,8 +268,8 @@ fn off(state: &Rc<RefCell<Ui>>) {
     for id in ["deck-left-state", "deck-right-state"] {
         text(id, "POWER OFF");
     }
-    text("source-name", "No file loaded");
-    text("source-description", "Drag an audio file here.");
+    text("source-name", "Choose a source");
+    hidden("file-input-options", true);
     text("source-clock", "");
     input("repeat").set_checked(false);
     let _ = el("source-progress-bar")
@@ -187,11 +277,13 @@ fn off(state: &Rc<RefCell<Ui>>) {
         .style()
         .set_property("width", "0%");
     let _ = el("transport-led").set_attribute("class", "led");
-    for id in ["record", "stop", "play"] {
-        let _ = el(id).class_list().remove_1("active");
+    for (work, photo) in TRANSPORT {
+        let _ = el(photo).class_list().remove_1("active");
+        let _ = el(work).class_list().remove_1("active");
     }
     drop(s);
     keyboard::power(state, false);
+    show_workspace(state);
 }
 fn update_status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
     sequence::update(state, &get(data, "sequence"));
@@ -267,50 +359,33 @@ fn update_status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
     }
     let _ = el("transport-state")
         .set_attribute("data-digital", if is_digital { "true" } else { "false" });
-    let side = if state.borrow().active == 0 {
-        "Right"
-    } else {
-        "Left"
-    };
     for (id, deck) in [("primary-slot", 0), ("secondary-slot", 1)] {
         let selected = !is_digital && state.borrow().active == deck;
         let _ = el(id).set_attribute("aria-pressed", if selected { "true" } else { "false" });
     }
-    text(
-        "selected-deck",
-        &if is_digital {
-            "Digital loop".into()
-        } else {
-            format!("{side} deck")
-        },
-    );
     if is_digital {
         state.borrow_mut().mic_decks[2] = get(data, "microphone").as_bool().unwrap_or(false);
     }
     let name = string(data, "sourceName");
     text(
         "source-name",
-        if name.is_empty() {
-            "No file loaded"
+        if keyboard::audio_selected() {
+            "Keyboard"
+        } else if get(data, "microphone").as_bool() == Some(true) {
+            "Microphone"
+        } else if name.is_empty() {
+            "Choose a source"
         } else {
             &name
-        },
-    );
-    text(
-        "source-description",
-        if name.is_empty() {
-            "Drag an audio file here."
-        } else {
-            ""
         },
     );
     input("repeat").set_checked(get(data, "repeat").as_bool().unwrap_or(false));
     text(
         "mic",
         if get(data, "microphone").as_bool() == Some(true) {
-            "Microphone on"
+            "Mic on"
         } else {
-            "Use microphone"
+            "Mic"
         },
     );
     let snapshot = string(data, "state");
@@ -344,7 +419,7 @@ fn update_status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
     text("transport-state", &snapshot.to_uppercase());
     let position = number(data, "position");
     text("counter", &format!("{position:05.2}"));
-    text("tape-length", &format!("{seconds} SEC"));
+    text("tape-length", &format!("{seconds} sec"));
     {
         let list = el("power-led").class_list();
         if state.borrow().ready {
@@ -394,7 +469,7 @@ fn update_status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
     text(
         "swap-note",
         if can_swap {
-            "Ready to swap tapes."
+            ""
         } else {
             "Stop before swapping."
         },
@@ -412,6 +487,10 @@ fn update_status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
     let source_pos = number(data, "sourcePosition");
     let duration = number(data, "sourceDuration");
     let mic = get(data, "microphone").as_bool().unwrap_or(false);
+    hidden(
+        "file-input-options",
+        duration <= 0. || mic || keyboard::audio_selected(),
+    );
     if mic {
         text(
             "source-clock",
@@ -475,16 +554,12 @@ fn update_status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
     if is_digital {
         digital::status(state, data);
     }
-    if input("sequence-mode").checked() {
+    if state.borrow().sequence_mode {
         let seq = get(data, "sequence");
         let running = get(&seq, "running").as_bool().unwrap_or(false);
         text(
             "transport-state",
-            if running {
-                "SEQ PLAYING"
-            } else {
-                "SEQ STOPPED"
-            },
+            if running { "PLAYING" } else { "STOPPED" },
         );
         text(
             "counter",
@@ -499,6 +574,30 @@ fn update_status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
                 || (is_digital && (snapshot == "Playing" || snapshot == "Overdubbing"))
                 || decks.iter().any(|d| string(&d, "state") == "Playing"),
         );
+    }
+    if state.borrow().sequence_mode {
+        text("device-note", "Select a step to edit its note.");
+    } else if is_digital {
+        text(
+            "work-play",
+            if snapshot == "Recording" {
+                "Set loop"
+            } else {
+                "Play"
+            },
+        );
+        text(
+            "work-record",
+            match snapshot.as_str() {
+                "Playing" => "Overdub",
+                "Overdubbing" => "End overdub",
+                _ => "Record",
+            },
+        );
+    }
+    for (work, photo) in TRANSPORT {
+        let active = el(photo).class_list().contains("active");
+        let _ = el(work).class_list().toggle_with_force("active", active);
     }
 }
 fn connect_audio(state: &Rc<RefCell<Ui>>) -> Result<(), JsValue> {
@@ -567,6 +666,7 @@ fn connect_audio(state: &Rc<RefCell<Ui>>) -> Result<(), JsValue> {
     drop(s);
     sequence::power(state, true);
     keyboard::power(state, true);
+    show_workspace(state);
     send(state, "audio-mode");
     send(state, "sequence-mode");
     text("notice", "");
@@ -725,6 +825,8 @@ async fn import_file(state: Rc<RefCell<Ui>>, file: File) -> Result<(), JsValue> 
         stop_mic(&mut s);
     }
     worker.post_message_with_transfer(&o, &Array::of1(&samples.buffer()))?;
+    drop(s);
+    keyboard::use_other_audio(&state);
     Ok(())
 }
 async fn microphone(state: Rc<RefCell<Ui>>) -> Result<(), JsValue> {
@@ -792,7 +894,7 @@ async fn microphone(state: Rc<RefCell<Ui>>) -> Result<(), JsValue> {
     set(&o, "digital", digital);
     set(&o, "enabled", true);
     s.worker.as_ref().unwrap().post_message(&o)?;
-    text("mic", "Microphone on");
+    text("mic", "Mic on");
     text(
         "notice",
         "Microphone ready. Use headphones, then press Record.",
@@ -867,6 +969,15 @@ pub fn start_ui() {
             send(&s, kind);
         });
     }
+    for (work, photo) in TRANSPORT {
+        bind(el(work).as_ref(), "click", move |_| {
+            el(photo).unchecked_into::<HtmlElement>().click();
+        });
+    }
+    let s = state.clone();
+    bind(el("sequencer-mode").as_ref(), "click", move |_| {
+        front_position(&s, 1.)
+    });
     for (id, seconds) in [("tape6", 6.), ("tape8", 8.)] {
         let s = state.clone();
         bind(el(id).as_ref(), "click", move |_| swap_tape(&s, seconds));
@@ -908,6 +1019,8 @@ pub fn start_ui() {
                 disabled("mic", !state.borrow().ready);
                 if let Err(e) = result {
                     warning(e);
+                } else {
+                    keyboard::use_other_audio(&state);
                 }
             });
         });
@@ -931,10 +1044,10 @@ pub fn start_ui() {
         );
     });
     bind(el("midi-jack").as_ref(), "click", move |_| {
-        text(
-            "notice",
-            "Open MIDI input / output in the sequencer panel to choose devices.",
-        );
+        for id in ["setup", "midi-settings"] {
+            let _ = el(id).set_attribute("open", "");
+        }
+        el("midi-settings").scroll_into_view();
     });
     for (id, deck) in [
         ("primary-slot", 0),
@@ -944,19 +1057,10 @@ pub fn start_ui() {
     ] {
         let s = state.clone();
         bind(el(id).as_ref(), "click", move |_| {
-            {
-                let mut ui = s.borrow_mut();
-                ui.active = deck;
-                ui.tape_seconds = f64::NAN;
-                ui.catalog.clear();
-            }
-            disabled("export", true);
-            let _ = el("export").remove_attribute("href");
-            if s.borrow().digital {
+            if s.borrow().digital || s.borrow().sequence_mode {
                 digital::select(&s, false);
             }
-            send(&s, "select");
-            send(&s, "sequence-mode");
+            select_deck(&s, deck);
         });
     }
     let s = state.clone();
@@ -1051,9 +1155,7 @@ pub fn start_ui() {
             if ["INPUT", "TEXTAREA", "SELECT"].contains(&target.tag_name().as_str())
                 || target.get_attribute("contenteditable").is_some()
                 || (event.key() == " "
-                    && (target.class_list().contains("lid-step-key")
-                        || target.id().starts_with("step-")
-                        || target.id() == "lid-toggle"))
+                    && matches!(target.tag_name().as_str(), "BUTTON" | "SUMMARY" | "A"))
             {
                 return;
             }
@@ -1071,4 +1173,5 @@ pub fn start_ui() {
     sequence::init(&state);
     keyboard::init(&state);
     digital::init(&state);
+    show_workspace(&state);
 }

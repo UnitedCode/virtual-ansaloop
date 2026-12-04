@@ -17,6 +17,17 @@ fn open() -> bool {
     el("keyboard-panel").has_attribute("open")
 }
 
+pub(super) fn audio_selected() -> bool {
+    open() && !steps()
+}
+
+pub(super) fn use_other_audio(state: &Rc<RefCell<Ui>>) {
+    if audio_selected() {
+        let _ = el("keyboard-panel").remove_attribute("open");
+        send_input(state);
+    }
+}
+
 fn steps() -> bool {
     el("keyboard-route")
         .unchecked_into::<HtmlSelectElement>()
@@ -29,7 +40,7 @@ fn send_input(state: &Rc<RefCell<Ui>>) {
     if let Some(worker) = &ui.worker {
         let message = packet("keyboard-source");
         set(&message, "deck", ui.active as u32);
-        set(&message, "enabled", open() && !steps());
+        set(&message, "enabled", audio_selected());
         let _ = worker.post_message(&message);
     }
 }
@@ -88,11 +99,31 @@ pub(super) fn init(state: &Rc<RefCell<Ui>>) {
     } else {
         KEYBOARD_URL.to_owned()
     };
+    let s = state.clone();
+    bind(el("keyboard-toggle").as_ref(), "click", move |_| {
+        let show = !open();
+        if show {
+            let route = if s.borrow().sequence_mode {
+                "steps"
+            } else {
+                "audio"
+            };
+            el("keyboard-route")
+                .unchecked_into::<HtmlSelectElement>()
+                .set_value(route);
+        }
+        let _ = el("keyboard-panel").toggle_attribute_with_force("open", show);
+        if show {
+            el("keyboard-panel").scroll_into_view();
+        }
+    });
     let origin = Url::new(&url).unwrap().origin();
     let frame = el("keyboard-frame").unchecked_into::<HtmlIFrameElement>();
     let s = state.clone();
     let peer = frame.clone();
     bind(el("keyboard-panel").as_ref(), "toggle", move |_| {
+        let _ = el("keyboard-toggle")
+            .set_attribute("aria-expanded", if open() { "true" } else { "false" });
         if open() && !peer.has_attribute("src") {
             peer.set_src(&url);
         } else if !open() {
