@@ -87,17 +87,9 @@ pub(super) fn update(state: &Rc<RefCell<Ui>>, data: &JsValue) {
             el(&format!("lid-step-{i}")).set_attribute("class", &format!("lid-step-key{class}"));
         let _ = el(&format!("led-{i}")).set_attribute("class", &format!("sequence-lamp{class}"));
     }
-    text(
-        "sequence-position",
-        &if running {
-            format!("STEP {} / 16", step + 1)
-        } else {
-            "STOPPED".into()
-        },
-    );
-    let _ = el("sequence-position")
-        .set_attribute("data-running", if running { "true" } else { "false" });
-    let _ = el("sequence-position").set_attribute("data-step", &step.to_string());
+    let _ =
+        el("sequencer-panel").set_attribute("data-running", if running { "true" } else { "false" });
+    let _ = el("sequencer-panel").set_attribute("data-step", &step.to_string());
     text("sequence-cursor", &(cursor + 1).to_string());
     let focused = doc()
         .active_element()
@@ -138,7 +130,6 @@ fn silence(s: &mut Ui) {
 pub(super) fn power(state: &Rc<RefCell<Ui>>, on: bool) {
     for id in [
         "sequence-cue",
-        "sequence-mode",
         "sequence-bpm",
         "sequence-target",
         "sequence-track",
@@ -160,7 +151,7 @@ pub(super) fn power(state: &Rc<RefCell<Ui>>, on: bool) {
         for i in 0..16 {
             let _ = el(&format!("led-{i}")).set_attribute("class", "sequence-lamp");
         }
-        text("sequence-position", "POWER OFF");
+        let _ = el("sequencer-panel").set_attribute("data-running", "false");
     } else {
         let o = packet("test-instrument");
         set(&o, "deck", state.borrow().active as u32);
@@ -357,15 +348,7 @@ pub(super) fn init(state: &Rc<RefCell<Ui>>) {
         if !(0..=1).contains(&track) {
             return;
         }
-        let mut ui = s.borrow_mut();
-        ui.active = track as usize;
-        ui.tape_seconds = f64::NAN;
-        ui.catalog.clear();
-        drop(ui);
-        disabled("export", true);
-        let _ = el("export").remove_attribute("href");
-        send(&s, "select");
-        send(&s, "sequence-mode");
+        select_deck(&s, track as usize);
     });
     for id in ["sequence-note", "sequence-enabled"] {
         let s = state.clone();
@@ -396,17 +379,6 @@ pub(super) fn init(state: &Rc<RefCell<Ui>>) {
     let s = state.clone();
     bind(el("sequence-clock").as_ref(), "change", move |_| {
         config(&s, 4, &[u8::from(input("sequence-clock").checked())]);
-    });
-    let s = state.clone();
-    bind(el("sequence-mode").as_ref(), "change", move |_| {
-        let n = if input("sequence-mode").checked() {
-            1.
-        } else if s.borrow().active == 0 {
-            2.
-        } else {
-            0.
-        };
-        front_position(&s, n);
     });
     let s = state.clone();
     bind(el("test-instrument").as_ref(), "change", move |_| {
@@ -471,9 +443,6 @@ pub(super) fn init(state: &Rc<RefCell<Ui>>) {
             }
         });
     }
-    let _ = el("selector-assembly")
-        .unchecked_into::<HtmlElement>()
-        .style()
-        .set_property("--position", "2");
+    set_front_plate(2.);
     power(state, false);
 }

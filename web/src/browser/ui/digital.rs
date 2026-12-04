@@ -1,38 +1,22 @@
 use super::*;
 pub(super) fn select(state: &Rc<RefCell<Ui>>, enabled: bool) {
-    state.borrow_mut().digital = enabled;
+    let mut ui = state.borrow_mut();
+    let changed = ui.digital != enabled;
+    ui.digital = enabled;
+    ui.sequence_mode = false;
+    set_front_plate(deck_position(ui.active));
+    drop(ui);
     input("side-binary").set_checked(enabled);
-    for (id, on) in [("digital-mode", enabled), ("tape-mode", !enabled)] {
-        let _ = el(id).set_attribute("aria-pressed", if on { "true" } else { "false" });
-    }
-    for (id, hidden) in [
-        ("digital-panel", !enabled),
-        ("tape-panel", enabled),
-        ("deck-choice", enabled),
-        ("both-transport", enabled),
-    ] {
-        if hidden {
-            let _ = el(id).set_attribute("hidden", "");
-        } else {
-            let _ = el(id).remove_attribute("hidden");
-        }
-    }
     let _ = el("device-view")
         .class_list()
         .toggle_with_force("digital-mode", enabled);
-    input("sequence-mode").set_checked(false);
-    send(state, "audio-mode");
+    if changed {
+        send(state, "audio-mode");
+        disabled("export", true);
+        let _ = el("export").remove_attribute("href");
+    }
     send(state, "sequence-mode");
-    disabled("export", true);
-    let _ = el("export").remove_attribute("href");
-    text(
-        "selected-deck",
-        if enabled {
-            "Digital loop"
-        } else {
-            "Tape loops"
-        },
-    );
+    show_workspace(state);
 }
 pub(super) fn status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
     let name = string(data, "state");
@@ -83,10 +67,10 @@ pub(super) fn status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
     text(
         "device-note",
         match name.as_str() {
-            "Recording" => "PLAY closes the loop. STOP closes it without playing.",
+            "Recording" => "Set loop starts playback. Stop keeps the take.",
             "Overdubbing" => "Adding to the loop. REC finishes this layer.",
-            "Playing" => "REC adds a layer. STOP keeps the loop.",
-            "Empty" => "Load audio or enable the microphone, then press REC.",
+            "Playing" => "Overdub adds a layer.",
+            "Empty" => "Choose an input, then press Record.",
             _ => "PLAY resumes. REC starts a new recording.",
         },
     );

@@ -6,7 +6,10 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body><main>
-  <header><h1>AnsaLoop</h1><span>Panasonic EASA-PHONE KX-T1421</span></header>
+  <header class="app-header">
+    <div><h1>AnsaLoop</h1><p>Panasonic EASA-PHONE KX-T1421</p></div>
+    <button id="power" disabled>Loading…</button>
+  </header>
   <div class="bench">
     <div class="device-column">
       <div class="photo-stage" id="device-view" aria-label="Panasonic KX-T1421 controls">
@@ -59,53 +62,94 @@
           <button id="mic-jack" class="rear-jack mic-jack" aria-label="Microphone input connection" title="Microphone input" disabled></button>
         </div>
       </div>
-      <div class="lid-actions">
-        <button id="lid-toggle" aria-expanded="false" aria-controls="device-view">Open lid</button>
-        <a href="#tape-panel">Tape lengths</a>
-      </div>
-      <details class="keyboard-panel" id="keyboard-panel">
-        <summary>Virtual Keyboard Keyboard</summary>
-        <div class="keyboard-controls">
-          <label>Keyboard <select id="keyboard-route"><option value="audio">Play / record audio</option><option value="steps">Enter sequencer steps</option></select></label>
-          <output id="keyboard-status" aria-live="polite">Power on AnsaLoop to play.</output>
-        </div>
-        <iframe id="keyboard-frame" title="Virtual Keyboard Keyboard" referrerpolicy="origin" allow="autoplay; midi"></iframe>
-      </details>
-      <details class="fit-details"><summary>Step panel · PCB and fit</summary>
-        <p>Sixteen 8 mm round keys and 3 mm LEDs sit over a 170 × 30 × 1.6 mm PCB. The fixed front panel needs a 176 × 36 × 15 mm envelope. Wiring passes into the base behind the panel.</p>
-        <label><input id="show-led-pcb" type="checkbox"> Show PCB and component space</label>
-        <p>Photo scale is estimated from a standard cassette. Check the space behind the panel and whether it clears the lid lip and cassette removal path on the real machine.</p>
-        <a href="sequencer-layout.svg" target="_blank">Open dimensioned assembly drawing</a>
-        <img class="fit-drawing" src="sequencer-layout.svg" alt="Dimensioned key panel, PCB and 15 mm front panel section">
-      </details>
+      <div class="lid-actions"><button id="lid-toggle" aria-expanded="false" aria-controls="device-view">Open lid</button></div>
     </div>
-    <aside class="controls" aria-label="Audio and cassette controls">
-      <button id="power" disabled>Loading…</button>
-      <div class="readout"><span id="transport-led" class="led"></span><output id="transport-state" aria-live="polite">POWER OFF</output><output id="counter">00.00</output></div>
-      <div class="level-track" title="Output level"><div id="output-level"></div></div>
-      <p id="device-note" class="hint"></p>
-      <div class="audio-mode" role="group" aria-label="Looping mode"><button id="tape-mode" aria-pressed="true">Tape loops</button><button id="digital-mode" aria-pressed="false">Digital loop</button></div>
-      <div id="deck-choice" class="deck-choice" role="group" aria-label="Select tape deck">
-        <button id="deck-left" aria-pressed="false" disabled><strong>LEFT</strong><span id="deck-left-state">POWER OFF</span></button>
-        <button id="deck-right" aria-pressed="true" disabled><strong>RIGHT</strong><span id="deck-right-state">POWER OFF</span></button>
+    <aside class="controls" id="work-controls" aria-label="Instrument controls">
+      <div class="mode-select" role="group" aria-label="Instrument mode">
+        <button id="tape-mode" aria-pressed="true" aria-controls="tape-panel">Tape</button>
+        <button id="digital-mode" aria-pressed="false" aria-controls="digital-panel">Digital loop</button>
+        <button id="sequencer-mode" aria-pressed="false" aria-controls="sequencer-panel">Sequencer</button>
       </div>
-      <div id="both-transport" class="both-transport"><button id="play-both" disabled>Play both</button><button id="stop-both" disabled>Stop both</button></div>
-      <p class="hint" id="selected-deck">Right deck</p>
-      <section id="digital-panel" hidden><h2>Digital loop <span id="digital-length">EMPTY</span></h2>
-        <div class="digital-progress"><div id="digital-progress-bar"></div></div>
-        <p class="hint">REC starts a new loop. PLAY closes it and loops. REC during playback toggles overdub. STOP keeps the loop; CUE restarts it. Up to 60 seconds.</p>
-        <button id="digital-clear" disabled>Clear stopped loop</button>
-      </section>
-      <section id="sequencer-panel">
-        <h2>Sequencer <span id="sequence-position">STOPPED</span></h2>
-        <label class="seq-mode"><input id="sequence-mode" type="checkbox" disabled> SEQ controls</label>
-        <p class="hint">Press a numbered key to toggle that step. A red light marks an enabled step. The brighter light moves with playback. In SEQ mode, PLAY runs the pattern and STOP stops it.</p>
-        <div class="seq-settings"><label>BPM <input id="sequence-bpm" type="number" min="30" max="240" value="120" disabled></label><label>Output <select id="sequence-target" disabled><option value="0">MIDI notes</option><option value="1">Loop gates</option><option value="2">MIDI + loop gates</option></select></label></div>
-        <div id="step-editor" class="step-editor" role="group" aria-label="Sixteen step bench editor"></div>
-        <label class="seq-mode">Track <select id="sequence-track" disabled><option value="0">Right · MIDI 1</option><option value="1">Left · MIDI 2</option></select></label>
-        <div class="seq-settings"><label>Step <output id="sequence-cursor">1</output> · note <input id="sequence-note" aria-label="Selected step MIDI note" type="number" min="0" max="127" value="60" disabled></label><label><input id="sequence-enabled" type="checkbox" checked disabled> On</label></div>
-        <label class="seq-mode"><input id="test-instrument" type="checkbox" checked disabled> Hear virtual MIDI synth</label>
-        <details><summary>MIDI input / output</summary>
+      <div class="control-body">
+        <div class="readout">
+          <div><div id="selected-deck">Right deck</div><div class="transport-status"><span id="transport-led" class="led"></span><output id="transport-state" aria-live="polite">POWER OFF</output></div></div>
+          <output id="counter">00.00</output>
+        </div>
+        <div class="level-track" title="Output level"><div id="output-level"></div></div>
+        <div class="work-transport" role="group" aria-label="Transport">
+          <button id="work-record" disabled>Record</button><button id="work-play" disabled>Play</button><button id="work-stop" disabled>Stop</button><button id="work-cue" hidden disabled>Cue</button>
+        </div>
+        <p id="device-note" class="hint">Power on to begin.</p>
+
+        <section id="tape-panel" class="mode-panel" aria-label="Tape controls">
+          <h2>Deck</h2>
+          <div id="deck-choice" class="deck-choice" role="group" aria-label="Select tape deck">
+            <button id="deck-left" aria-pressed="false" disabled><strong>Left</strong><span id="deck-left-state">8 s</span></button>
+            <button id="deck-right" aria-pressed="true" disabled><strong>Right</strong><span id="deck-right-state">6 s</span></button>
+          </div>
+          <div id="both-transport" class="both-transport"><button id="play-both" disabled>Play both</button><button id="stop-both" disabled>Stop both</button></div>
+          <details class="tape-swap" id="tape-swap">
+            <summary>Swap cassette <span id="tape-length">6 sec</span></summary>
+            <div class="tapes" role="group" aria-label="Quick tape lengths"><button id="tape6" class="selected" aria-pressed="true" disabled>6 sec</button><button id="tape8" aria-pressed="false" disabled>8 sec</button></div>
+            <div class="tape-insert"><label for="custom-length">Seconds</label><input id="custom-length" type="number" min="0.000016" step="any" value="6" aria-label="Tape length in seconds"><button id="insert-tape" disabled>Insert</button></div>
+            <label class="saved-tapes" for="tape-library">Saved tapes <select id="tape-library" disabled><option value="6">6s</option><option value="8">8s</option></select></label>
+            <p id="swap-note" class="hint"></p>
+          </details>
+        </section>
+
+        <section id="digital-panel" class="mode-panel" aria-label="Digital loop controls" hidden>
+          <div class="section-line"><h2>Loop length</h2><output id="digital-length">EMPTY</output></div>
+          <div class="digital-progress"><div id="digital-progress-bar"></div></div>
+          <button id="digital-clear" disabled>Clear loop</button>
+        </section>
+
+        <section id="sequencer-panel" class="mode-panel" aria-label="Sequencer controls" hidden>
+          <h2>Pattern</h2>
+          <div class="sequence-fields">
+            <label>Track <select id="sequence-track" disabled><option value="0">Right · MIDI 1</option><option value="1">Left · MIDI 2</option></select></label>
+            <label>Tempo <input id="sequence-bpm" type="number" min="30" max="240" value="120" aria-label="Tempo in BPM" disabled></label>
+            <label>Output <select id="sequence-target" disabled><option value="0">MIDI notes</option><option value="1">Loop gates</option><option value="2">MIDI + loop gates</option></select></label>
+          </div>
+          <div id="step-editor" class="step-editor" role="group" aria-label="Sequencer steps"></div>
+          <div class="seq-settings"><label>Step <output id="sequence-cursor">1</output> · note <input id="sequence-note" aria-label="Selected step MIDI note" type="number" min="0" max="127" value="60" disabled></label><label><input id="sequence-enabled" type="checkbox" checked disabled> On</label></div>
+        </section>
+
+        <section class="source-panel" aria-label="Input and keyboard">
+          <div id="record-input" class="section-line"><h2>Input</h2><p id="source-name">Choose a source</p></div>
+          <div class="source-buttons">
+            <label id="drop" class="drop"><span>Load file</span><input id="audio-file" type="file" accept="audio/*" aria-label="Load audio file" disabled></label>
+            <button id="mic" disabled>Mic</button>
+            <button id="keyboard-toggle" aria-controls="keyboard-panel" aria-expanded="false">Keyboard</button>
+          </div>
+          <div id="file-input-options" hidden>
+            <div class="source-progress"><div id="source-progress-bar"></div></div>
+            <p id="source-clock" class="hint"></p>
+            <div class="input-actions"><button id="cue" disabled>Rewind</button><label><input id="repeat" type="checkbox" disabled>Repeat file</label></div>
+          </div>
+        </section>
+
+        <div class="control-footer" id="archive-panel">
+          <a id="export" class="download-button" role="button" aria-disabled="true" disabled>Export WAV</a>
+          <p id="storage-status" class="hint"></p>
+        </div>
+        <p id="notice" role="status" aria-live="polite"></p>
+      </div>
+    </aside>
+    <details class="keyboard-panel" id="keyboard-panel">
+      <summary>Virtual Keyboard Keyboard</summary>
+      <div class="keyboard-controls">
+        <label>Route <select id="keyboard-route"><option value="audio">Play / record audio</option><option value="steps">Enter sequencer steps</option></select></label>
+        <output id="keyboard-status" aria-live="polite">Power on AnsaLoop to play.</output>
+        <a href="#work-controls">Back to controls</a>
+      </div>
+      <iframe id="keyboard-frame" title="Virtual Keyboard Keyboard" referrerpolicy="origin" allow="autoplay; midi"></iframe>
+    </details>
+  </div>
+  <details class="setup" id="setup">
+    <summary>Setup &amp; details</summary>
+    <p>Record · R &nbsp; Play · Space &nbsp; Stop · S &nbsp; Cue · Right arrow</p>
+    <label class="seq-mode"><input id="test-instrument" type="checkbox" checked disabled> Hear virtual MIDI synth</label>
+        <details id="midi-settings"><summary>MIDI input / output</summary>
           <p>Tracks send on MIDI channels 1 and 2. A keyboard enters notes at the selected step while stopped.</p>
           <button id="midi-connect">Connect MIDI devices</button>
           <label class="midi-port">IN <select id="midi-in"><option value="">None</option></select></label>
@@ -114,28 +158,13 @@
           <div class="seq-settings"><label>Test note <input id="midi-test-note" type="number" min="0" max="127" value="60"></label><button id="midi-test" disabled>Enter note</button></div>
           <p id="midi-status" class="hint">No hardware connected.</p><output id="midi-monitor" class="midi-monitor">MIDI OUT —</output>
         </details>
-      </section>
-      <section>
-        <h2>Audio input</h2>
-        <label id="drop" class="drop"><span>Load audio file</span><input id="audio-file" type="file" accept="audio/*" aria-label="Load audio file" disabled></label>
-        <p id="source-name">No file loaded</p><p id="source-description" class="hint">Drag an audio file here.</p>
-        <div class="source-progress"><div id="source-progress-bar"></div></div>
-        <p id="source-clock" class="hint"></p>
-        <div class="input-actions"><button id="cue" disabled>Rewind input</button><label><input id="repeat" type="checkbox" disabled>Repeat input</label></div>
-        <button id="mic" disabled>Use microphone</button>
-      </section>
-      <section id="tape-panel">
-        <h2>Tape <span id="tape-length">6 SEC</span></h2>
-        <div class="tape-insert"><label for="custom-length">Seconds</label><input id="custom-length" type="number" min="0.000016" step="any" value="6" aria-label="Tape length in seconds"><button id="insert-tape" disabled>Insert</button></div>
-        <label class="library-label" for="tape-library">Saved tapes</label><select id="tape-library" disabled><option value="6">6s</option><option value="8">8s</option></select>
-        <div class="tapes" role="group" aria-label="Choose loop cassette"><button id="tape6" class="selected" aria-pressed="true" disabled>6 sec</button><button id="tape8" aria-pressed="false" disabled>8 sec</button></div>
-        <p id="swap-note" class="hint">Stop before swapping.</p>
-      </section>
-      <section id="archive-panel">
-        <a id="export" class="download-button" role="button" aria-disabled="true" disabled>Export WAV</a>
-        <p id="storage-status" class="hint">Tape and digital recordings save in this browser after recording ends.</p>
-      </section>
-      <p id="notice" role="status" aria-live="polite"></p>
+      <details class="fit-details"><summary>Step panel · PCB and fit</summary>
+        <p>Sixteen 8 mm round keys and 3 mm LEDs sit over a 170 × 30 × 1.6 mm PCB. The fixed front panel needs a 176 × 36 × 15 mm envelope. Wiring passes into the base behind the panel.</p>
+        <label><input id="show-led-pcb" type="checkbox"> Show PCB and component space</label>
+        <p>Photo scale is estimated from a standard cassette. Check the space behind the panel and whether it clears the lid lip and cassette removal path on the real machine.</p>
+        <a href="sequencer-layout.svg" target="_blank">Open dimensioned assembly drawing</a>
+        <img class="fit-drawing" src="sequencer-layout.svg" alt="Dimensioned key panel, PCB and 15 mm front panel section">
+      </details>
       <details><summary>Audio &amp; MIDI connections</summary>
         <p>MIDI IN → step entry / clock → sequencer → MIDI OUT → synth or drum machine.</p>
         <p>Audio IN → selected tape or digital recording. Digital mode uses the Daisy's RAM and leaves the tapes stopped. Tape heads → playback amplifiers → audio gates → mix → Audio OUT. Both tapes keep moving when gated.</p>
@@ -143,11 +172,7 @@
         <svg viewBox="0 0 80 27" class="io-panel" role="img" aria-label="Proposed 80 by 18 millimeter rear connector strip: MIDI in, MIDI out, audio in, audio out"><rect x="0.5" y="0.5" width="79" height="17" rx="1" fill="#b5ad94" stroke="#665f4e"/><g fill="#171916" stroke="#6c6d60" stroke-width="1"><circle cx="16" cy="8" r="2.5"/><circle cx="32" cy="8" r="2.5"/><circle cx="48" cy="8" r="2.5"/><circle cx="64" cy="8" r="2.5"/></g><g fill="#ddd" font-size="3" text-anchor="middle"><text x="16" y="23">MIDI IN</text><text x="32" y="23">MIDI OUT</text><text x="48" y="23">AUDIO IN</text><text x="64" y="23">AUDIO OUT</text></g></svg>
         <p>The two codec inputs switch between line input while recording and head returns while playing. Tape gates need a separate analog circuit after playback; MIDI sockets need the proper input isolator and output driver. This is a wiring proposal, not a measured Panasonic PCB fit.</p>
       </details>
-      <details><summary>Details</summary>
-        <p>Choose Tape loops or Digital loop, or use the two-position side switch. Switching stops the old mode and retains all recordings. Open the lid and click a cassette to select its deck. In digital mode the front keys operate the RAM looper; in tape mode they operate the selected deck. R: Record · S: Stop · Space: Play.</p>
-        <p>Digital recording stores mono audio in Daisy SDRAM. A file closes and starts looping when input ends; Repeat input keeps recording up to 60 seconds. REC while stopped replaces the digital loop; during playback it adds a layer. Overdubs saturate at full scale. Clear only works while stopped. Digital loops save separately from tape libraries and export as WAV. The functional emulator does not validate physical SDRAM initialization or access timing.</p>
-        <p>Each front-panel key toggles its step on the selected track and selects that step for pitch editing. Enabled steps stay red and the current step flashes brighter. The bench keys mirror the same controls. Open Step panel for the PCB and depth drawing.</p>
-        <p>Recording replaces tape audio. Files stop recording when they finish; Repeat input keeps them running. Short clips leave silence in the rest of the loop. Use headphones with the microphone.</p>
+      <details><summary>Firmware &amp; sources</summary>
         <p>Runs the AnsaLoop ARM firmware in Virtual Daisy, using a fast linear tape model. The separate circuit lab runs ngspice. Panasonic electrical parameters are not measured yet.</p>
         <p>One ARM firmware image controls both virtual transports, the digital looper and the sequencer. GPIO contacts control REC / PLAY / STOP / CUE and Tape/Digital selection. MIDI uses the emulated 31,250-baud UART. The front selector is provisionally left tape / SEQ / right tape; the three-position side switch and spare LED remain unassigned. Loop gates use each tape's track or the right track for the single digital loop. Physical mechanism operation is unverified.</p>
         <p>Audio stays on this computer. Tapes save after stopping and on Power off. Export recordings you want to keep.</p>
@@ -155,7 +180,6 @@
         <p><a href="https://github.com/UnitedCode/virtual-ansaloop" target="_blank" rel="noopener">Interface source</a> · <a href="https://github.com/UnitedCode/ansaloop" target="_blank" rel="noopener">Firmware and circuits</a></p>
         <p><a href="easa-phone-kx-t1421.jpg" target="_blank">Original photo</a> · <a href="https://www.ebay.com/itm/316383651565" target="_blank" rel="noopener">Photo source</a>. The cassette wells and tape artwork use this photo as their reference. The angled view follows the approved workbench mockup.</p>
       </details>
-    </aside>
-  </div>
+  </details>
 </main><script type="module">import init, {start_ui} from './ansaloop.js'; try {await init(); start_ui();} catch(e) {document.getElementById('notice').textContent='Could not start: '+e;}</script></body>
 </html>

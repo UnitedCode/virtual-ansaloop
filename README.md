@@ -6,7 +6,7 @@ Virtual Synthphone. [Play online](https://unitedcode.github.io/virtual-ansaloop/
 
 ## Play with Virtual Keyboard Keyboard
 
-Power on AnsaLoop, then open **Virtual Keyboard Keyboard** under the machine.
+Power on AnsaLoop, choose a mode, then press **Keyboard** in the control panel.
 Click the keyboard or play its mapped computer keys. **Play / record audio**
 monitors the virtual instrument and makes it the input for either tape deck or
 the digital looper. Switch to **Enter sequencer steps** to audition pitches and
@@ -19,15 +19,15 @@ loop playback and step entry run in the original ARM firmware in Virtual Daisy.
 
 ## Try the sequencer
 
-1. **Power on**, enable **SEQ controls**, then press the phone's **PLAY** key.
+1. **Power on**, choose **Sequencer**, then press **Run**.
    The default two-track pattern plays through **Hear virtual MIDI synth**.
-2. **CUE** advances the edit cursor. **REC** toggles that step; **STOP** stops
-   the sequence. LEFT / RIGHT selects the track, on MIDI channels 2 / 1.
+2. **Next step** advances the edit cursor. **Toggle step** enables or disables it.
+   Choose a track on MIDI channel 1 (right) or 2 (left).
 3. Press a numbered front-panel key to toggle that step. It also selects the step so
    you can change its note. Set BPM or choose **Loop gates** for rhythmic muting.
-4. To hear tape gates, disable SEQ controls, **Play both** recorded tapes, then
-   enable SEQ and press PLAY. Tapes keep moving; the gates only change the mix.
-5. Expand **MIDI input / output** for optional hardware ports. Nothing is
+4. To hear tape gates, use **Play both** in **Tape**, then switch to **Sequencer**
+   and press **Run** with **Loop gates** selected.
+5. Open **Setup & details → MIDI input / output** for optional hardware ports. Nothing is
    connected automatically. A keyboard enters notes while stopped; incoming
    clock can drive the sequence. **Enter note** tests the same UART input path.
 
@@ -36,13 +36,13 @@ Proposed assignment: **left tape / SEQ / right tape**. The fixed front panel has
 
 ## Record tape loops
 
-Power on and disable SEQ controls. Choose LEFT / RIGHT, load audio or enable
-the microphone with headphones. REC records; STOP then PLAY loops the tape.
+Power on and select **Tape**. Choose a deck and an input, then **Record**.
+**Stop** finishes the recording and **Play** loops it.
 Recording replaces existing audio. Repeat input keeps a short source running.
 **R / S / Space** mirror the front keys; **Right arrow** mirrors CUE.
 
-Stop the selected deck and wait for it to settle, then enter any positive tape
-length, including fractions, and press Insert. Saved tapes retain one cassette
+Stop the selected deck, open **Swap cassette**, and choose a preset, a saved
+tape or a custom length. You can also open the lid to select a deck. Saved tapes retain one cassette
 per sample-rounded length per deck. Both decks can play or record independently.
 Speaker volume affects monitoring, not recorded media or WAV exports.
 
