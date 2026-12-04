@@ -51,9 +51,12 @@ impl Default for Input {
     }
 }
 impl Input {
-    pub fn sample(&mut self, mic: f32, capture: bool) -> (f32, bool) {
+    pub fn sample(&mut self, mic: f32, keyboard: Option<f32>, capture: bool) -> (f32, bool) {
         if !capture {
             return (0., false);
+        }
+        if let Some(sample) = keyboard {
+            return (sample, false);
         }
         if self.microphone {
             return (mic, false);

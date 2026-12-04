@@ -161,6 +161,10 @@ main:has(#tape-panel[hidden]) .lid-actions a,
 .lid-actions a { color: #dbc4a1; font-size: 14px; }
 #lid-toggle { min-width: 90px; }
 @media (prefers-reduced-motion: reduce) { .lid-motion,.lid-photo,.deck-plane { transition:none; } }
+.keyboard-panel { margin:12px 0 0; }
+.keyboard-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; margin:8px 0; }
+.keyboard-controls select { font-size:13px; }
+#keyboard-frame { display:block; width:100%; height:clamp(530px,78dvh,640px); border:1px solid #505050; background:#161712; }
 .fit-details {margin:12px 6% 0;font-size:13px;}
 .fit-details summary {font-size:12px;}
 .fit-details label {display:flex;gap:8px;align-items:center;color:#ddd;}
