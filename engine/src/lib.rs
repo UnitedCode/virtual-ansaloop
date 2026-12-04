@@ -13,6 +13,7 @@ pub type Result<T> = std::result::Result<T, String>;
 pub const MAX_MEDIA_FRAMES: usize = 64 * 1024 * 1024;
 pub const MAX_SOURCE_FRAMES: usize = 32 * 1024 * 1024;
 mod digital;
+mod keyboard;
 pub use digital::{DigitalSnapshot, DIGITAL_CAPACITY};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,9 +96,12 @@ impl Tape {
         d.schedule.push((start, Some(button)));
         d.schedule.push((self.last_release, None));
     }
-    fn input(&mut self, mic: f32, frame: u64) -> f32 {
+    fn input(&mut self, mic: f32, keyboard: Option<f32>, frame: u64) -> f32 {
         if self.deck.borrow().outputs != 15 {
             return self.deck.borrow().read();
+        }
+        if let Some(sample) = keyboard {
+            return sample;
         }
         if self.microphone {
             return mic;
@@ -221,6 +225,7 @@ pub struct Engine {
     cue_release: u64,
     serial: Vec<(u64, u8)>,
     receiver: sequencer::Receiver,
+    keyboard: keyboard::Keyboard,
     digital_input: digital::Input,
     digital_flags: u32,
     digital_cache: Vec<f32>,
@@ -260,6 +265,7 @@ impl Engine {
             cue_release: 0,
             serial: Vec::new(),
             receiver: Default::default(),
+            keyboard: Default::default(),
             digital_input: Default::default(),
             digital_flags: 0,
             digital_cache: Vec::new(),
@@ -298,6 +304,21 @@ impl Engine {
         self.machine
             .receive_serial(bytes)
             .map_err(|e| e.to_string())
+    }
+    /// The browser keyboard is an external MIDI instrument. Its audio can
+    /// feed the simulated codec while step entry travels through ARM UART.
+    pub fn keyboard_midi(&mut self, bytes: &[u8], enter_steps: bool) -> Result<()> {
+        if enter_steps {
+            self.midi_input(bytes)?;
+        }
+        self.keyboard.message(bytes);
+        Ok(())
+    }
+    pub fn keyboard_source(&mut self, enabled: bool) {
+        self.keyboard.input = enabled;
+    }
+    pub fn release_keyboard(&mut self) {
+        self.keyboard.release();
     }
     /// Experimental non-commercial SysEx editor protocol, received by actual ARM UART.
     pub fn configure_sequence(&mut self, command: u8, args: &[u8]) -> Result<()> {
@@ -391,16 +412,20 @@ impl Engine {
         t.source_ended = false;
     }
     fn tick(&mut self, mic: f32) -> Result<[f32; 2]> {
+        let keyboard = self.keyboard.sample();
+        let line_input = self.keyboard.input.then_some(keyboard);
         let input = if self.digital_flags & 1 != 0 {
-            let (value, finish) = self.digital_input.sample(mic, self.digital_flags & 2 != 0);
+            let (value, finish) =
+                self.digital_input
+                    .sample(mic, line_input, self.digital_flags & 2 != 0);
             if finish {
                 self.press_deck(DeckId::Right, Button::Play);
             }
             [value, value]
         } else {
             [
-                self.tapes[0].input(mic, self.frame),
-                self.tapes[1].input(mic, self.frame),
+                self.tapes[0].input(mic, line_input, self.frame),
+                self.tapes[1].input(mic, line_input, self.frame),
             ]
         };
         if self.machine.queued_input_frames() == 0 {
@@ -448,7 +473,7 @@ impl Engine {
             };
             let target = if gpio & (1 << gate) != 0 { 1. } else { 0. };
             self.gate_gain[i] += (target - self.gate_gain[i]) * 0.016;
-            self.monitor[i] = self.output[i] * self.gate_gain[i] + synth;
+            self.monitor[i] = self.output[i] * self.gate_gain[i] + synth + keyboard;
         }
         if self.machine.read32(0x20000004).map_err(|e| e.to_string())? != 0 {
             return Err("ARM firmware exception".into());

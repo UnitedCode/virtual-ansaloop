@@ -63,6 +63,14 @@
         <button id="lid-toggle" aria-expanded="false" aria-controls="device-view">Open lid</button>
         <a href="#tape-panel">Tape lengths</a>
       </div>
+      <details class="keyboard-panel" id="keyboard-panel">
+        <summary>Virtual Keyboard Keyboard</summary>
+        <div class="keyboard-controls">
+          <label>Keyboard <select id="keyboard-route"><option value="audio">Play / record audio</option><option value="steps">Enter sequencer steps</option></select></label>
+          <output id="keyboard-status" aria-live="polite">Power on AnsaLoop to play.</output>
+        </div>
+        <iframe id="keyboard-frame" title="Virtual Keyboard Keyboard" referrerpolicy="origin" allow="autoplay; midi"></iframe>
+      </details>
       <details class="fit-details"><summary>Step panel · PCB and fit</summary>
         <p>Sixteen 8 mm round keys and 3 mm LEDs sit over a 170 × 30 × 1.6 mm PCB. The fixed front panel needs a 176 × 36 × 15 mm envelope. Wiring passes into the base behind the panel.</p>
         <label><input id="show-led-pcb" type="checkbox"> Show PCB and component space</label>

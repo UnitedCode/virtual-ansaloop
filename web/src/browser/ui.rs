@@ -1,6 +1,7 @@
 use super::*;
 use virtual_ansaloop_engine::{EXPECTED_SHA, MAX_SOURCE_FRAMES};
 mod digital;
+mod keyboard;
 mod sequence;
 
 #[derive(Default)]
@@ -22,6 +23,7 @@ struct Ui {
     tape_seconds: f64,
     catalog: Vec<f64>,
     sequence: sequence::View,
+    keyboard: keyboard::View,
 }
 fn doc() -> Document {
     window().unwrap().document().unwrap()
@@ -188,6 +190,8 @@ fn off(state: &Rc<RefCell<Ui>>) {
     for id in ["record", "stop", "play"] {
         let _ = el(id).class_list().remove_1("active");
     }
+    drop(s);
+    keyboard::power(state, false);
 }
 fn update_status(state: &Rc<RefCell<Ui>>, data: &JsValue) {
     sequence::update(state, &get(data, "sequence"));
@@ -562,6 +566,7 @@ fn connect_audio(state: &Rc<RefCell<Ui>>) -> Result<(), JsValue> {
     let _ = s.worker.as_ref().unwrap().post_message(&o);
     drop(s);
     sequence::power(state, true);
+    keyboard::power(state, true);
     send(state, "audio-mode");
     send(state, "sequence-mode");
     text("notice", "");
@@ -1064,5 +1069,6 @@ pub fn start_ui() {
         send(&s, kind);
     });
     sequence::init(&state);
+    keyboard::init(&state);
     digital::init(&state);
 }

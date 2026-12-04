@@ -4,6 +4,19 @@ Panasonic EASA-PHONE KX-T1421 prototype: two tape loops, a digital looper and a 
 sequencer, running real Daisy ARM firmware in Virtual Daisy. Separate from
 Virtual Synthphone. [Play online](https://unitedcode.github.io/virtual-ansaloop/).
 
+## Play with Virtual Keyboard Keyboard
+
+Power on AnsaLoop, then open **Virtual Keyboard Keyboard** under the machine.
+Click the keyboard or play its mapped computer keys. **Play / record audio**
+monitors the virtual instrument and makes it the input for either tape deck or
+the digital looper. Switch to **Enter sequencer steps** to audition pitches and
+write them to the selected track through the Daisy UART while stopped.
+Close the keyboard panel to return to file or microphone input.
+
+The keyboard loads from its own GitHub Pages site, and only MIDI messages cross
+the connection. AnsaLoop's local keyboard voice supplies the audio. Recording,
+loop playback and step entry run in the original ARM firmware in Virtual Daisy.
+
 ## Try the sequencer
 
 1. **Power on**, enable **SEQ controls**, then press the phone's **PLAY** key.

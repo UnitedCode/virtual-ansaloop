@@ -420,6 +420,17 @@ pub async fn start_worker() -> Result<(), JsValue> {
                     .engine
                     .midi_input(&Uint8Array::new(&get(&data, "bytes")).to_vec())
                     .map_err(js_error)?,
+                "keyboard-midi" => r
+                    .engine
+                    .keyboard_midi(
+                        &Uint8Array::new(&get(&data, "bytes")).to_vec(),
+                        get(&data, "steps").as_bool().unwrap_or(false),
+                    )
+                    .map_err(js_error)?,
+                "keyboard-source" => r
+                    .engine
+                    .keyboard_source(get(&data, "enabled").as_bool().unwrap_or(false)),
+                "keyboard-release" => r.engine.release_keyboard(),
                 "test-instrument" => r
                     .engine
                     .test_instrument(get(&data, "enabled").as_bool().unwrap_or(false)),

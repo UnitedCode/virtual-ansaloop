@@ -149,3 +149,50 @@ fn lid_contacts_toggle_the_selected_track_over_gpio_during_playback() {
         assert_eq!(e.snapshot_deck(deck).gpio, 0);
     }
 }
+
+#[test]
+fn paired_keyboard_auditions_and_records_through_the_codec_or_enters_arm_steps() {
+    let mut e = boot();
+    e.keyboard_source(true);
+    e.keyboard_midi(&[0x91, 69, 120], false).unwrap();
+    e.keyboard_midi(&[0x91, 76, 100], false).unwrap();
+    let live = advance(&mut e, 1600);
+    assert!(
+        live.iter().any(|v| v[0].abs() > 0.13),
+        "both notes must sound"
+    );
+    assert_eq!(
+        e.sequence_state().unwrap().cursor,
+        0,
+        "playing does not edit the pattern"
+    );
+
+    e.press_deck(DeckId::Left, Button::Record);
+    advance(&mut e, 6000);
+    e.press_deck(DeckId::Left, Button::Stop);
+    advance(&mut e, 3000);
+    assert_eq!(e.snapshot_deck(DeckId::Right).written, 0);
+    let n = e.snapshot_deck(DeckId::Left).tape_frames;
+    let tape = e.tape_frames_deck(DeckId::Left, n).unwrap();
+    assert!(tape.iter().any(|v| v.abs() > 0.035));
+
+    e.set_digital_mode(true).unwrap();
+    advance(&mut e, 2000);
+    e.press(Button::Record);
+    advance(&mut e, 8000);
+    e.press(Button::Play);
+    advance(&mut e, 2000);
+    assert!(e.digital_samples().unwrap().iter().any(|v| v.abs() > 0.06));
+    e.press(Button::Stop);
+    advance(&mut e, 2000);
+
+    e.release_keyboard();
+    let tail = advance(&mut e, 4000);
+    assert!(tail.last().unwrap()[0].abs() < 0.0001);
+    e.keyboard_source(false);
+    e.keyboard_midi(&[0x91, 73, 100], true).unwrap();
+    advance(&mut e, 1000);
+    let s = e.sequence_state().unwrap();
+    assert_eq!(s.notes[s.track][0], 73);
+    assert_eq!(s.cursor, 1);
+}
